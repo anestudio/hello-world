@@ -8,7 +8,9 @@
 ## تغيير الاسم أو الهاتف
 عدّل `config.json` (نصوص المنشورات في أعلى `src/build.js`) ثم:
 
-    pip install fonttools uharfbuzz brotli && npm i playwright
-    python3 src/wordmark.py && node src/build.js
+    npm i playwright
+    node src/build.js
 
-الخطوط: Reem Kufi و Alexandria برخصة OFL.
+`src/logo-shapes.json`: لوغو Addeche Travel الأصلي محوّل إلى فيكتور.
+
+الخطوط: El Messiri و Alexandria برخصة OFL.
