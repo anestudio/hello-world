@@ -12,14 +12,15 @@ function markV(v){ const [a,r,s]=V[v];
   return mark(a,r,s); }
 const svg=(w,h,b)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${+w.toFixed(1)} ${+h.toFixed(1)}">${b}</svg>`;
 const logoMark = v => svg(100,112,markV(v));
+const DESC=30; // tallest the Arabic second line may get, so a short one does not outgrow the name
+const fit=(k,width,max)=>Math.min(width,W[k].w*max/W[k].h);
 function logoH(v){ // mark on the right, names on its left
-  const ink=V[v][3], a=word('ar',0,0,46,ink), dw=Math.max(a.w,126);
-  const d=wide('desc',0,0,dw,ink), f=wide('fr',0,0,dw,ink);
-  const a2=word('ar',dw,0,46,ink,true), gap=(112-46-d.h-f.h)/2;
-  const d2=wide('desc',0,46+gap,dw,ink), f2=wide('fr',0,112-f.h,dw,ink);
-  return svg(dw+22+100,112,a2.svg+d2.svg+f2.svg+`<g transform="translate(${dw+22},0)">${markV(v)}</g>`); }
-function logoV(v){ const ink=V[v][3], w=150, a=word('ar',0,0,58,ink), d=wide('desc',0,130+58+12,w,ink), f=wide('fr',0,130+58+12+d.h+10,w,ink);
-  const a2=word('ar',(w-a.w)/2,130,58,ink); return svg(w,210+58+0-58+d.h+f.h+0+0,`<g transform="translate(25,0)">${markV(v)}</g>${a2.svg}${d.svg}${f.svg}`); }
+  const ink=V[v][3], AH=53, dw=Math.max(W.ar.w*AH/W.ar.h,126), sw=fit('desc',dw,DESC);
+  const d=wide('desc',0,0,sw,ink), f=wide('fr',0,0,dw,ink), gap=(112-AH-d.h-f.h)/2;
+  return svg(dw+122,112,word('ar',dw,0,AH,ink,true).svg+wide('desc',dw-sw,AH+gap,sw,ink).svg+wide('fr',0,112-f.h,dw,ink).svg+`<g transform="translate(${dw+22},0)">${markV(v)}</g>`); }
+function logoV(v){ const ink=V[v][3], w=150, AH=54, aw=W.ar.w*AH/W.ar.h, sw=fit('desc',w,DESC);
+  const d=wide('desc',(w-sw)/2,130+AH+11,sw,ink), y=130+AH+11+d.h+12, f=wide('fr',0,y,w,ink);
+  return svg(w,y+f.h,`<g transform="translate(25,0)">${markV(v)}</g>`+word('ar',(w-aw)/2,130,AH,ink).svg+d.svg+f.svg); }
 let n=0;
 const pattern=(col,op=1,s=1)=>{const id='p'+(++n);return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" style="position:absolute;inset:0"><defs><pattern id="${id}" width="100" height="112" patternUnits="userSpaceOnUse" patternTransform="scale(${s})"><g fill="none" stroke="${col}" stroke-width="2.5" opacity="${op}"><path d="M0,112 V50 C0,24 25,11 50,0 C75,11 100,24 100,50 V112"/><path d="M18,112 V58 C18,40 34,30 50,22 C66,30 82,40 82,58 V112"/><path d="M36,112 V68 C36,58 43,51 50,46 C57,51 64,58 64,68 V112"/></g></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"/></svg>`;};
 

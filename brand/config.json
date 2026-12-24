@@ -1,11 +1,12 @@
 {
-  "name_ar": "سبل",
-  "name_ar_text": "سُبُل",
-  "desc_ar": "للسياحة والأسفار",
-  "name_fr": "Subul Voyages",
-  "phone": "0000 00 00 00",
+  "name_ar": "عداش",
+  "name_ar_text": "عداش للأسفار",
+  "desc_ar": "للأسفار",
+  "name_fr": "ADDECHE VOYAGES",
+  "phones_posts": ["0560 34 66 79", "020 09 09 85"],
+  "phones": ["0560 34 66 79", "020 09 09 85", "0554 56 78 19", "0661 31 74 81", "0661 47 03 38"],
   "address": "العنوان، المدينة",
-  "facebook": "SubulVoyages",
+  "facebook": "اسم-الصفحة",
   "person": "الاسم واللقب",
   "role": "مستشار أسفار"
 }
