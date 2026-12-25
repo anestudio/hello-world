@@ -32,7 +32,7 @@ ul,ol,dl,dd{margin:0;padding:0;list-style:none}
 .top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:28px;padding-block:10px;background:#fff;border-bottom:1px solid var(--line)}
 .brand{font-size:23px;color:var(--garnet);text-decoration:none;margin-inline-end:auto}
 .top nav{display:flex;gap:24px}.top nav a{color:var(--ink);text-decoration:none;font-weight:400;padding-block:10px}.top nav a:hover{color:var(--garnet)}
-@media(max-width:760px){.top nav{display:none}}
+@media(max-width:760px){.top nav:not(.admin-nav){display:none}.top{gap:16px}.admin-nav{gap:16px!important;font-size:15px}}
 
 .hero{position:relative;background:var(--deep);color:#fff;min-height:min(720px,86vh);display:grid;align-items:start;overflow:hidden}
 .art{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -105,4 +105,15 @@ form>.btn{width:100%}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1080px;font-size:15px;line-height:1.7}
 th{text-align:start;font-weight:500;background:var(--rose)}th,td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
 .notes{max-width:220px;overflow-wrap:anywhere}td form{display:flex;gap:8px}td select{min-width:120px;min-height:44px}
+td form,.manage form{margin:0}
+.ok{background:var(--rose);border-radius:8px;padding:12px 16px;font-weight:500;max-width:none}
+.manage li{display:grid;grid-template-columns:1.2fr 1.4fr auto;gap:20px 40px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line)}
+.manage h2{font-size:24px;margin:0 0 4px}.manage p{margin:0}.manage .err{font-size:inherit}
+.manage dl div{display:flex;justify-content:space-between;gap:12px}
+.editor form{max-width:900px;margin-top:20px}.editor fieldset{border-top:1px solid var(--line);padding-top:22px;margin-bottom:26px}.editor legend{float:inline-start;width:100%}.editor legend+*{clear:both}
+.trio{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:start}
+.stages li{background:var(--rose);border-radius:14px;padding:18px;margin-bottom:14px}.stages label{display:block;font-weight:500;margin-bottom:12px}
+.save{position:sticky;bottom:0;display:flex;align-items:center;gap:24px;background:#fff;border-top:1px solid var(--line);padding-block:14px}
+@media(max-width:860px){.manage li{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.trio{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
