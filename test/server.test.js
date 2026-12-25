@@ -4,42 +4,88 @@ import { createApp } from '../server.js';
 import { openDb } from '../lib/db.js';
 import { site, availability } from '../lib/site.js';
 import { toForm } from '../lib/program.js';
+import { createNotifier } from '../lib/mail.js';
+import { dateList } from '../lib/i18n.js';
 import { csvCell } from '../lib/registration.js';
 
-// Far-future dates keep these tests independent of the real schedule.
-site.programs.forEach((p) => { p.start = '2999-01-01'; p.end = '2999-01-20'; });
-const [program] = site.programs;
-const db = openDb(':memory:', site.programs.map((p) => ({ ...p, sample: true })));
-const server = createApp({ db, adminPassword: 'سر-secret' });
+// Fixed data keeps these tests independent of the real programs and dates.
+const hotel = (name, prices, meals = '') => ({ name: { ar: name, fr: `${name}-fr` }, place: { ar: 'مكان', fr: '' }, meals, prices });
+const program = {
+  id: 'one', name: { ar: 'برنامج أول', fr: 'Premier' }, summary: { ar: 'وصف', fr: '' }, dates: ['2999-02-09', '2999-02-10'], days: null, seats: 5, direct: true,
+  route: { ar: 'مسار', fr: 'Trajet' }, madinah: { ar: '', fr: '' }, hotels: [hotel('فندق أ', { quint: 100000, double: 300000 }), hotel('فندق ب', { quad: 200000 }, 'breakfast')],
+  included: { ar: ['تذكرة', 'تأشيرة'], fr: [] }, excluded: { ar: [], fr: [] }, itinerary: [{ title: { ar: 'سفر', fr: '' }, text: { ar: 'شرح', fr: '' } }],
+};
+const { id: programId, ...programData } = program;
+const undated = { ...program, id: 'undated', dates: [], seats: null };
+const db = openDb(':memory:', [program, undated]);
+const mails = [];
+let mailDown = false;
+const transport = { sendMail: async (m) => { if (mailDown) throw new Error('down'); mails.push(m); } };
+const notify = createNotifier({ db, site, transport, from: 'site@example.com' });
+const server = createApp({ db, adminPassword: 'سر-secret', notify });
 let base;
 before(() => new Promise((r) => server.listen(0, () => { base = `http://localhost:${server.address().port}`; r(); })));
 after(() => { server.close(); db.close(); });
 
-const valid = { program: program.id, room: 'double', people: '٢', name: 'معتمر تجريبي', phone: '0500 00 00 00', city: 'مدينة', passport: 'valid', notes: '<script>x</script>', consent: 'yes' };
+const valid = { program: 'one', departure: '2999-02-10', hotel: 'فندق أ', room: 'double', people: '٢', name: 'معتمر تجريبي', phone: '0500 00 00 00', city: 'مدينة', passport: 'valid', notes: '<script>x</script>', consent: 'yes' };
 const post = (path, data, headers = {}) => fetch(base + path, { method: 'POST', body: new URLSearchParams(data), redirect: 'manual', headers });
 const auth = { Authorization: `Basic ${Buffer.from('admin:سر-secret').toString('base64')}` };
+const get = async (path, headers = {}) => { const r = await fetch(base + path, { headers }); return { status: r.status, text: await r.text() }; };
 
-test('public pages respond', async () => {
-  for (const p of ['/', '/register', '/style.css', ...site.programs.map((x) => `/programs/${x.id}`)]) assert.equal((await fetch(base + p)).status, 200, p);
-  assert.equal((await fetch(`${base}/programs/none`)).status, 404);
-  assert.equal((await fetch(`${base}/..%2fserver.js`)).status, 404);
+test('public pages respond in both languages', async () => {
+  for (const p of ['/', '/register', '/register?program=one', '/programs/one']) {
+    const [ar, fr] = [await get(p), await get(`/fr${p}`)];
+    assert.equal(ar.status, 200, p);
+    assert.equal(fr.status, 200, p);
+    assert.ok(ar.text.includes('dir="rtl"') && fr.text.includes('<html lang="fr" dir="ltr">'));
+    assert.ok(!/undefined|\[object/.test(ar.text + fr.text), p);
+  }
+  assert.ok((await get('/fr/programs/one')).text.includes('Premier'));
+  assert.equal((await get('/fr')).status, 200);
+  for (const p of ['/programs/none', '/..%2fserver.js', '/fr/nope']) assert.equal((await get(p)).status, 404, p);
+  assert.equal((await get('/fr/admin')).status, 401);
 });
 
-test('a valid registration is stored, priced by the server, and escaped in admin', async () => {
+test('the real programs in site.json are well formed', async () => {
+  const real = openDb(':memory:', site.programs);
+  const app = createApp({ db: real, adminPassword: 'x' });
+  await new Promise((r) => app.listen(0, r));
+  for (const { id } of site.programs) for (const l of ['', '/fr']) {
+    const r = await fetch(`http://localhost:${app.address().port}${l}/programs/${id}`);
+    assert.equal(r.status, 200);
+    assert.ok(!/undefined|NaN|Infinity/.test(await r.text()), id);
+  }
+  app.close();
+});
+
+test('a valid registration is stored, priced by the server, emailed, and escaped in admin', async () => {
   const res = await post('/register', { ...valid, total: '1' });
   assert.equal(res.status, 303);
   const [row] = db.list();
   assert.equal(res.headers.get('location'), `/thanks?ref=${row.ref}`);
-  assert.equal(row.people, 2);
-  assert.equal(row.phone, '0500000000');
-  assert.equal(row.total, program.prices.double * 2);
-  const html = await (await fetch(`${base}/admin`, { headers: auth })).text();
-  assert.ok(html.includes('معتمر تجريبي') && !html.includes('<script>x'));
+  assert.deepEqual([row.people, row.phone, row.total, row.departure, row.hotel], [2, '0500000000', 600000, '2999-02-10', 'فندق أ']);
+  const { text } = await get('/admin', auth);
+  assert.ok(text.includes('معتمر تجريبي') && !text.includes('<script>x'));
+  assert.equal(mails.length, 1);
+  assert.equal(mails[0].to, site.email);
+  for (const s of [row.ref, '0500000000', 'فندق أ', '600,000']) assert.ok(mails[0].text.includes(s), s);
+});
+
+test('a failed email is kept and sent later', async () => {
+  mailDown = true;
+  const res = await post('/fr/register', valid);
+  assert.match(res.headers.get('location'), /^\/fr\/thanks/);
+  await new Promise((r) => setTimeout(r, 20));
+  assert.equal(db.unsent().length, 1);
+  mailDown = false;
+  await notify();
+  assert.equal(db.unsent().length, 0);
+  assert.equal(mails.length, 2);
 });
 
 test('invalid and bot submissions are not stored', async () => {
   const n = db.list().length;
-  for (const bad of [{ phone: '12' }, { people: '0' }, { people: '21' }, { room: 'constructor' }, { program: 'x' }, { consent: '' }, { name: '' }]) {
+  for (const bad of [{ phone: '12' }, { people: '0' }, { people: '21' }, { people: '6' }, { room: 'constructor' }, { room: 'quad' }, { hotel: 'x' }, { departure: '' }, { departure: '2999-02-11' }, { program: 'x' }, { consent: '' }, { name: '' }]) {
     assert.equal((await post('/register', { ...valid, ...bad })).status, 422, JSON.stringify(bad));
   }
   await post('/register', { ...valid, website: 'spam' });
@@ -48,65 +94,62 @@ test('invalid and bot submissions are not stored', async () => {
   assert.equal(db.list().length, n);
 });
 
-test('admin needs the password', async () => {
-  for (const p of ['/admin', '/admin/export.csv']) assert.equal((await fetch(base + p)).status, 401);
-  assert.equal((await post('/admin/status', { id: 1, status: 'confirmed' })).status, 401);
-  assert.equal((await fetch(`${base}/admin/export.csv`, { headers: auth })).status, 200);
+test('an undated program without a seat limit accepts registrations', async () => {
+  assert.equal((await post('/register', { ...valid, program: 'undated', departure: '', people: '20' })).status, 303);
 });
 
-test('confirming registrations uses up seats', async () => {
-  const { id } = db.list()[0];
+test('admin needs the password; confirming uses up seats', async () => {
+  for (const p of ['/admin', '/admin/programs', '/admin/export.csv']) assert.equal((await get(p)).status, 401);
+  const { id } = db.list().find((r) => r.program === 'one');
+  assert.equal((await post('/admin/status', { id, status: 'confirmed' })).status, 401);
   assert.equal((await post('/admin/status', { id, status: 'bogus' }, auth)).status, 400);
   assert.equal((await post('/admin/status', { id, status: 'confirmed' }, auth)).status, 303);
-  assert.equal(availability(program, db.confirmedPeople(program.id)).left, program.seats - 2);
-  const { id: pid, ...data } = program;
-  db.saveProgram(pid, { ...data, seats: 2 });
-  assert.equal((await post('/register', valid)).status, 422);
-  db.saveProgram(pid, data);
-});
-
-test('departed programs close; CSV cells are safe', () => {
-  assert.equal(availability(program, 0, '2999-01-01').state, 'closed');
-  assert.equal(csvCell('=1+1'), `"'=1+1"`);
+  assert.equal(availability(program, db.confirmedPeople('one')).left, 3);
+  assert.equal((await post('/register', { ...valid, people: '4' })).status, 422);
+  assert.equal((await get('/admin/export.csv', auth)).status, 200);
 });
 
 const programBody = (changes = {}) => {
-  const { itinerary, ...rest } = { ...toForm(program), ...changes };
+  const { dates, hotels, itinerary, ...rest } = { ...toForm(program), ...changes };
   const body = new URLSearchParams(rest);
-  for (const d of itinerary) { body.append('day_days', d.days); body.append('day_title', d.title); body.append('day_text', d.text); }
+  for (const d of dates) body.append('dates', d);
+  for (const h of hotels) for (const k of ['name_ar', 'name_fr', 'place_ar', 'place_fr', 'meals', 'quint', 'quad', 'triple', 'double']) body.append(`h_${k}`, h[k] ?? '');
+  for (const d of itinerary) for (const [k, v] of Object.entries(d)) body.append(`s_${k}`, v);
   return body;
 };
+const saved = () => { const { id, hidden, registrations, ...data } = db.programs().find((p) => p.id === 'one'); return data; };
 
-test('editing a program changes the public site but not past totals', async () => {
+test('saving an unchanged program changes nothing', async () => {
+  assert.equal((await post('/admin/programs/one', programBody())).status, 401);
+  assert.equal((await post('/admin/programs/one', programBody(), auth)).status, 303);
+  assert.deepEqual(saved(), programData);
+});
+
+test('editing a price changes the public site but not past totals', async () => {
   const [row] = db.list();
-  const url = `/admin/programs/${program.id}`;
-  assert.equal((await post(url, programBody())).status, 401);
-  assert.equal((await post(url, programBody({ price_double: '٢٥٠ 000', price_quad: '', name: '<b>جديد</b>' }), auth)).status, 303);
-  const saved = db.programs().find((p) => p.id === program.id);
-  assert.equal(saved.prices.double, 250000);
-  assert.equal(saved.sample, false);
-  assert.deepEqual(saved.itinerary, program.itinerary);
-  assert.deepEqual(saved.included, program.included);
-  const html = await (await fetch(`${base}/programs/${program.id}`)).text();
-  assert.ok(html.includes('250,000') && !html.includes('<b>جديد'));
+  const [a, b] = toForm(program).hotels;
+  assert.equal((await post('/admin/programs/one', programBody({ name_ar: '<b>جديد</b>', hotels: [{ ...a, double: '٢٥٠ 000' }, b] }), auth)).status, 303);
+  assert.equal(saved().hotels[0].prices.double, 250000);
+  const { text } = await get('/programs/one');
+  assert.ok(text.includes('250,000') && !text.includes('<b>جديد'));
   assert.equal(db.list().find((r) => r.id === row.id).total, row.total);
-  assert.equal((await post('/register', { ...valid, room: 'quad' })).status, 422, 'room without a price');
 });
 
 test('invalid programs are rejected and keep what was typed', async () => {
-  const before = JSON.stringify(db.programs());
-  for (const bad of [{ name: '' }, { price_double: '0' }, { price_quad: '', price_triple: '', price_double: '' }, { start: '2999-02-31' }, { end: '2998-01-01' }, { seats: 'x' }, { makkah_nights: '60' }, { itinerary: [{ days: '', title: 'x', text: '' }] }]) {
-    const res = await post(`/admin/programs/${program.id}`, programBody({ summary: 'نص مكتوب', ...bad }), auth);
+  const state = JSON.stringify(db.programs());
+  const [a, b] = toForm(program).hotels;
+  for (const bad of [{ name_ar: '' }, { hotels: [] }, { hotels: [{ ...a, double: 'x' }] }, { hotels: [{ name_ar: 'ف' }] }, { hotels: [a, a] }, { hotels: [{ ...b, name_ar: '' }] }, { dates: ['2999-02-31'] }, { seats: 'x' }, { itinerary: [{ title_ar: '', title_fr: 'x', text_ar: '', text_fr: '' }] }]) {
+    const res = await post('/admin/programs/one', programBody({ summary_ar: 'نص مكتوب', ...bad }), auth);
     assert.equal(res.status, 422, JSON.stringify(bad));
     assert.ok((await res.text()).includes('نص مكتوب'));
   }
-  assert.equal(JSON.stringify(db.programs()), before);
+  assert.equal(JSON.stringify(db.programs()), state);
 });
 
 test('programs can be added, hidden, shown and deleted', async () => {
-  assert.equal((await post('/admin/programs/new', programBody({ name: 'برنامج مضاف' }), auth)).status, 303);
-  const { id } = db.programs().find((p) => p.name === 'برنامج مضاف');
-  const status = async () => (await fetch(`${base}/programs/${id}`)).status;
+  assert.equal((await post('/admin/programs/new', programBody({ name_ar: 'برنامج مضاف' }), auth)).status, 303);
+  const { id } = db.programs().find((p) => p.name.ar === 'برنامج مضاف');
+  const status = async () => (await get(`/programs/${id}`)).status;
   assert.equal(await status(), 200);
   await post(`/admin/programs/${id}/hide`, {}, auth);
   assert.equal(await status(), 404);
@@ -115,6 +158,16 @@ test('programs can be added, hidden, shown and deleted', async () => {
   assert.equal(await status(), 200);
   assert.equal((await post(`/admin/programs/${id}/delete`, {}, auth)).status, 303);
   assert.equal(await status(), 404);
-  assert.equal((await post(`/admin/programs/${program.id}/delete`, {}, auth)).status, 409, 'has registrations');
-  assert.equal((await fetch(`${base}/admin/programs/none`, { headers: auth })).status, 404);
+  assert.equal((await post('/admin/programs/one/delete', {}, auth)).status, 409, 'has registrations');
+  assert.equal((await get('/admin/programs/none', auth)).status, 404);
+});
+
+test('availability, dates and CSV cells', () => {
+  assert.deepEqual(availability(program, 0, '2999-02-09').dates, ['2999-02-10']);
+  assert.equal(availability(program, 0, '2999-02-10').state, 'closed');
+  assert.equal(availability(program, 5, '2999-01-01').state, 'full');
+  assert.equal(availability(undated, 500).state, 'open');
+  assert.equal(dateList(['2027-02-09', '2027-02-10'], 'fr'), '9 et 10 février 2027');
+  assert.equal(dateList(['2027-02-09', '2027-02-10'], 'ar'), '9 و10 فيفري 2027');
+  assert.equal(csvCell('=1+1'), `"'=1+1"`);
 });

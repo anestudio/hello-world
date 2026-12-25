@@ -3,10 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "engines": { "node": ">=22.13" },
+  "engines": {
+    "node": ">=22.13"
+  },
   "scripts": {
     "start": "node server.js",
     "dev": "ADMIN_PASSWORD=dev node --watch server.js",
     "test": "node --test"
+  },
+  "dependencies": {
+    "nodemailer": "^11.2.1"
   }
 }

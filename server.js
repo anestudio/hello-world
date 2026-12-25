@@ -3,13 +3,16 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { site, ROOMS, PASSPORT, STATUS, availability } from './lib/site.js';
+import nodemailer from 'nodemailer';
+import { site, STATUS, availability } from './lib/site.js';
+import { L } from './lib/i18n.js';
 import { openDb } from './lib/db.js';
+import { createNotifier } from './lib/mail.js';
 import { validate, csvCell } from './lib/registration.js';
 import { parseProgram, toForm } from './lib/program.js';
 import * as views from './lib/views.js';
 
-const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
+const TYPES = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.png': 'image/png', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8' };
 const publicDir = fileURLToPath(new URL('./public/', import.meta.url));
 // Only files that exist at startup are served, so a request path never touches the disk.
 const assets = new Map(readdirSync(publicDir, { recursive: true, withFileTypes: true }).filter((f) => f.isFile()).map((f) => {
@@ -30,7 +33,13 @@ async function readForm(req, maxBody = 32 * 1024) {
 
 const sha = (s) => createHash('sha256').update(s).digest();
 
-export function createApp({ db, adminPassword }) {
+/** French pages live under /fr with the same paths as the Arabic ones. */
+function locate(url) {
+  const { pathname } = url;
+  return pathname === '/fr' || pathname.startsWith('/fr/') ? { lang: 'fr', path: pathname.slice(3) || '/' } : { lang: 'ar', path: pathname };
+}
+
+export function createApp({ db, adminPassword, notify = () => {} }) {
   const avail = (p) => availability(p, db.confirmedPeople(p.id));
 
   const authorized = (req) => {
@@ -56,14 +65,16 @@ export function createApp({ db, adminPassword }) {
     };
     const redirect = (to) => send(303, '', { Location: to });
     const url = new URL(req.url, 'http://localhost');
-    const path = url.pathname;
+    const { lang, path } = locate(url);
+    const link = views.linker(lang);
+    const say = (status, [title, text], headers) => send(status, views.messagePage(lang, title, text), headers);
     const route = `${req.method === 'HEAD' ? 'GET' : req.method} ${path}`;
 
     if (path === '/admin' || path.startsWith('/admin/')) {
-      if (!adminPassword) return send(503, views.messagePage('لوحة الإدارة غير مفعلة', 'اضبط المتغير ADMIN_PASSWORD ثم أعد تشغيل الموقع.'));
-      if (!authorized(req)) return send(401, views.messagePage('الدخول مطلوب', 'أدخل كلمة سر الإدارة.'), { 'WWW-Authenticate': 'Basic realm="admin", charset="UTF-8"' });
+      if (!adminPassword) return say(503, ['لوحة الإدارة غير مفعلة', 'اضبط المتغير ADMIN_PASSWORD ثم أعد تشغيل الموقع.']);
+      if (!authorized(req)) return say(401, ['الدخول مطلوب', 'أدخل كلمة سر الإدارة.'], { 'WWW-Authenticate': 'Basic realm="admin", charset="UTF-8"' });
     }
-    if (req.method === 'POST' && !sameOrigin(req)) return send(403, views.messagePage('طلب مرفوض', 'أعد المحاولة من داخل الموقع.'));
+    if (req.method === 'POST' && !sameOrigin(req)) return say(403, L[lang].refused);
 
     const programs = db.programs();
     const visible = programs.filter((p) => !p.hidden);
@@ -73,76 +84,91 @@ export function createApp({ db, adminPassword }) {
     if (edit) {
       const [, method, id, action] = edit;
       const p = id === 'new' ? null : findProgram(id);
-      if (p === undefined || (action && (!p || method === 'GET'))) return send(404, views.messagePage('البرنامج غير موجود', 'ربما حُذف من قبل.'));
+      if (p === undefined || (action && (!p || method === 'GET'))) return say(404, ['البرنامج غير موجود', 'ربما حُذف من قبل.']);
       if (action === 'delete') {
         return db.deleteProgram(id) ? redirect('/admin/programs?done=deleted')
-          : send(409, views.messagePage('لا يمكن حذف البرنامج', 'فيه طلبات تسجيل. أخفه من الموقع بدل حذفه.'));
+          : say(409, ['لا يمكن حذف البرنامج', 'فيه طلبات تسجيل. أخفه من الموقع بدل حذفه.']);
       }
       if (action) {
         db.setHidden(id, action === 'hide');
         return redirect(`/admin/programs?done=${action}`);
       }
-      if (method === 'GET') return send(200, views.programForm(p, p ? toForm(p) : { madinah_nights: 0, itinerary: [] }));
-      const { values, errors, program } = parseProgram(await readForm(req, 512 * 1024));
+      if (method === 'GET') return send(200, views.programForm(p, p ? toForm(p) : views.BLANK_PROGRAM));
+      const { values, errors, program } = parseProgram(await readForm(req, 1024 * 1024));
       if (!program) return send(422, views.programForm(p, values, errors));
       db.saveProgram(p ? id : null, program);
       return redirect('/admin/programs?done=saved');
     }
 
-    const program = /^GET \/programs\/([\w-]+)$/.exec(route);
-    if (program) {
-      const p = visible.find((x) => x.id === program[1]);
-      if (p) return send(200, views.programPage(p, avail(p), visible));
+    const page = /^GET \/programs\/([\w-]+)$/.exec(route);
+    if (page) {
+      const p = visible.find((x) => x.id === page[1]);
+      if (p) return send(200, views.programPage(lang, p, avail(p)));
     }
+    const q = (k) => url.searchParams.get(k) ?? '';
     switch (route) {
-      case 'GET /': return send(200, views.home(visible, avail));
-      case 'GET /register': return send(200, views.registerPage(visible, avail, { program: url.searchParams.get('program') ?? '', people: '1' }));
+      case 'GET /': return send(200, views.home(lang, visible, avail));
+      case 'GET /register': {
+        const p = visible.find((x) => x.id === q('program'));
+        if (!p) return send(200, views.chooseProgram(lang, visible, avail));
+        const a = avail(p);
+        if (a.state !== 'open') return say(200, L[lang].programClosed);
+        return send(200, views.registerPage(lang, p, a, { hotel: q('hotel'), room: q('room'), people: '1' }));
+      }
       case 'POST /register': {
         const form = await readForm(req);
-        if (form.get('website')) return redirect('/'); // honeypot: only bots fill it
-        const { values, errors, record } = validate(form, visible, db.confirmedPeople);
-        if (!record) return send(422, views.registerPage(visible, avail, values, errors));
-        return redirect(`/thanks?ref=${db.add(record)}`);
+        if (form.get('website')) return redirect(link('/')); // honeypot: only bots fill it
+        const p = visible.find((x) => x.id === form.get('program'));
+        const a = p && avail(p);
+        if (a?.state !== 'open') return say(422, L[lang].programClosed);
+        const { values, errors, record } = validate(form, p, a, lang);
+        if (!record) return send(422, views.registerPage(lang, p, a, values, errors));
+        const ref = db.add(record);
+        notify();
+        return redirect(link(`/thanks?ref=${ref}`));
       }
-      case 'GET /thanks': {
-        const ref = url.searchParams.get('ref') ?? '';
-        return /^[A-Z0-9]{7}$/.test(ref) ? send(200, views.thanksPage(ref)) : redirect('/');
-      }
+      case 'GET /thanks': return /^[A-Z0-9]{7}$/.test(q('ref')) ? send(200, views.thanksPage(lang, q('ref'))) : redirect(link('/'));
       case 'GET /admin': return send(200, views.adminPage(db.list(), programs));
-      case 'GET /admin/programs': return send(200, views.adminPrograms(programs, avail, url.searchParams.get('done')));
+      case 'GET /admin/programs': return send(200, views.adminPrograms(programs, avail, q('done')));
       case 'POST /admin/status': {
         const form = await readForm(req);
         const ok = Object.hasOwn(STATUS, form.get('status') ?? '') && db.setStatus(Number(form.get('id')), form.get('status'));
-        return ok ? redirect('/admin') : send(400, views.messagePage('تعذر الحفظ', 'الطلب أو الحالة غير صحيحة.'));
+        return ok ? redirect('/admin') : say(400, ['تعذر الحفظ', 'الطلب أو الحالة غير صحيحة.']);
       }
       case 'GET /admin/export.csv': {
-        const head = ['رقم الطلب', 'التاريخ', 'البرنامج', 'الغرفة', 'الأشخاص', `المجموع (${site.currency})`, 'الاسم', 'الهاتف', 'المدينة', 'الجواز', 'ملاحظات', 'الحالة'];
-        const lines = db.list().map((r) => [r.ref, r.created_at, findProgram(r.program)?.name ?? r.program, ROOMS[r.room], r.people, r.total, r.name, r.phone, r.city, PASSPORT[r.passport], r.notes, STATUS[r.status]]);
+        const t = L.ar;
+        const head = ['رقم الطلب', 'التاريخ', 'البرنامج', 'الذهاب', 'الفندق', 'الغرفة', 'الأشخاص', `المجموع (${site.currency.ar})`, 'الاسم', 'الهاتف', 'الولاية', 'الجواز', 'ملاحظات', 'الحالة'];
+        const lines = db.list().map((r) => [r.ref, r.created_at, findProgram(r.program)?.name.ar ?? r.program, r.departure, r.hotel, t.rooms[r.room], r.people, r.total, r.name, r.phone, r.city, t.passport[r.passport], r.notes, STATUS[r.status]]);
         const csv = '\ufeff' + [head, ...lines].map((l) => l.map(csvCell).join(',')).join('\r\n');
         return send(200, csv, { 'Content-Type': 'text/csv; charset=utf-8', 'Content-Disposition': 'attachment; filename="registrations.csv"' });
       }
     }
-    const asset = req.method !== 'POST' && assets.get(path);
-    if (asset) return send(200, asset.body, { 'Content-Type': asset.type, 'Cache-Control': path.startsWith('/fonts/') ? 'public, max-age=31536000' : 'no-cache' });
-    return send(404, views.messagePage('الصفحة غير موجودة', 'ربما تغيّر الرابط أو انتهى البرنامج.'));
+    const asset = req.method !== 'POST' && assets.get(url.pathname);
+    if (asset) return send(200, asset.body, { 'Content-Type': asset.type, 'Cache-Control': url.pathname.startsWith('/fonts/') ? 'public, max-age=31536000' : 'no-cache' });
+    return say(404, L[lang].notFound);
   }
 
   return createServer((req, res) => {
     handle(req, res).catch((e) => {
       if (!e.status) console.error(e);
       if (res.headersSent) return res.destroy();
+      const lang = req.url.startsWith('/fr/') ? 'fr' : 'ar';
       res.writeHead(e.status ?? 500, { 'Content-Type': 'text/html; charset=utf-8', Connection: 'close' });
-      res.end(views.messagePage('حدث خطأ', 'لم يُحفظ الطلب. أعد المحاولة بعد قليل.'));
+      res.end(views.messagePage(lang, ...L[lang].failure));
     });
   });
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const port = Number(process.env.PORT) || 3000;
-  const seed = site.programs.map((p) => ({ ...p, sample: site.sample }));
-  const db = openDb(process.env.DB_FILE || fileURLToPath(new URL('./data/registrations.db', import.meta.url)), seed);
-  createApp({ db, adminPassword: process.env.ADMIN_PASSWORD }).listen(port, () => {
-    console.log(`http://localhost:${port}`);
-    if (!process.env.ADMIN_PASSWORD) console.log('ADMIN_PASSWORD is not set: /admin is disabled');
-  });
+  const { PORT, DB_FILE, ADMIN_PASSWORD, SMTP_URL, MAIL_FROM } = process.env;
+  const port = Number(PORT) || 3000;
+  const db = openDb(DB_FILE || fileURLToPath(new URL('./data/registrations.db', import.meta.url)), site.programs);
+  let notify;
+  if (SMTP_URL && MAIL_FROM) {
+    notify = createNotifier({ db, site, transport: nodemailer.createTransport(SMTP_URL), from: MAIL_FROM });
+    notify();
+    setInterval(notify, 5 * 60 * 1000);
+  } else console.log('SMTP_URL or MAIL_FROM is not set: no email is sent for new registrations');
+  if (!ADMIN_PASSWORD) console.log('ADMIN_PASSWORD is not set: /admin is disabled');
+  createApp({ db, adminPassword: ADMIN_PASSWORD, notify }).listen(port, () => console.log(`http://localhost:${port}`));
 }

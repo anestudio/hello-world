@@ -1,86 +1,1115 @@
 {
-  "sample": true,
-  "name": "وكالة العمرة",
-  "currency": "د.ج",
-  "phone": "",
-  "whatsapp": "",
-  "address": "",
-  "license": "",
+  "name": {
+    "ar": "عداش للأسفار",
+    "fr": "Addeche Voyages"
+  },
+  "url": "https://addechevoyages.com",
+  "currency": {
+    "ar": "دج",
+    "fr": "DA"
+  },
+  "phone": "020 09 09 85",
+  "whatsapp": {
+    "display": "0560 34 66 79",
+    "number": "213560346679"
+  },
+  "email": "addechetravel@hotmail.com",
+  "address": "Lot N°01, Rue Ali BOUB1, Bt A N°06, Birtouta, Alger",
+  "license": "068",
   "programs": [
     {
-      "id": "economic",
-      "name": "العمرة الاقتصادية",
-      "summary": "أطول إقامة بأقل تكلفة، لمن يريد التفرغ للعبادة دون مصاريف زائدة.",
-      "suits": "الشباب والمجموعات ومن يهمه السعر أولاً",
-      "start": "2027-01-24",
-      "end": "2027-02-07",
-      "seats": 45,
-      "nights": { "makkah": 9, "madinah": 5 },
-      "hotels": {
-        "makkah": { "name": "فندق 3 نجوم", "distance": "حوالي 1200 م عن الحرم، مع حافلة نقل" },
-        "madinah": { "name": "فندق 3 نجوم", "distance": "حوالي 500 م عن المسجد النبوي" }
+      "id": "december",
+      "name": {
+        "ar": "عمرة ديسمبر",
+        "fr": "Omra de décembre"
       },
-      "flight": "رحلة ذهاباً وإياباً مع توقف واحد",
-      "meals": "بدون وجبات",
-      "prices": { "quad": 185000, "triple": 198000, "double": 222000 },
-      "included": ["تذكرة الطيران ذهاباً وإياباً", "تأشيرة العمرة", "الإقامة في مكة والمدينة", "النقل بين المطار والفنادق والمدينتين", "مزارات مكة والمدينة", "مرشد يرافق المجموعة"],
-      "excluded": ["الوجبات", "المصاريف الشخصية", "الوزن الزائد للأمتعة"],
+      "summary": {
+        "ar": "رحلة مباشرة يوم 30 ديسمبر، مع ثلاثة فنادق للاختيار في مكة.",
+        "fr": "Vol direct le 30 décembre, avec trois hôtels au choix à La Mecque."
+      },
+      "dates": [
+        "2026-12-30"
+      ],
+      "days": null,
+      "seats": null,
+      "direct": true,
+      "route": {
+        "ar": "الجزائر، المدينة المنورة، جدة، الجزائر",
+        "fr": "Alger, Médine, Djeddah, Alger"
+      },
+      "madinah": {
+        "ar": "مجموعة وان",
+        "fr": "Groupe Wan"
+      },
+      "hotels": [
+        {
+          "name": {
+            "ar": "فندق بدر الماسة",
+            "fr": "Badr Al Massa"
+          },
+          "place": {
+            "ar": "700 متر، شارع إبراهيم الخليل",
+            "fr": "700 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "none",
+          "prices": {
+            "quint": 235000,
+            "quad": 255000,
+            "triple": 285000,
+            "double": 345000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق الماسة دار الفائزين",
+            "fr": "Al Massa Dar Al Fayzin"
+          },
+          "place": {
+            "ar": "600 متر، شارع أجياد",
+            "fr": "600 m, rue Ajyad"
+          },
+          "meals": "none",
+          "prices": {
+            "quint": 265000,
+            "quad": 295000,
+            "triple": 335000,
+            "double": 415000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق ضيافة الرجاء",
+            "fr": "Diyafat Al Raja"
+          },
+          "place": {
+            "ar": "750 متر، شارع إبراهيم الخليل",
+            "fr": "750 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "breakfast",
+          "prices": {
+            "quad": 295000,
+            "triple": 325000,
+            "double": 385000
+          }
+        }
+      ],
+      "included": {
+        "ar": [
+          "تذكرة الطائرة ذهاباً وإياباً (رحلة مباشرة)",
+          "إجراءات استخراج التأشيرة",
+          "الإقامة بالفنادق المذكورة في البرنامج",
+          "النقل في حافلات مريحة وحديثة",
+          "مرشدون أكفاء لمرافقة المعتمرين",
+          "التأمين الطبي الشامل",
+          "جميع الضرائب",
+          "هدية الوكالة: حقيبة يد وجالون ماء زمزم"
+        ],
+        "fr": [
+          "Billet d'avion aller-retour (vol direct)",
+          "Démarches de visa",
+          "Hébergement dans les hôtels du programme",
+          "Transport en bus modernes et confortables",
+          "Guides qualifiés pour accompagner les pèlerins",
+          "Assurance médicale complète",
+          "Toutes les taxes",
+          "Cadeau de l'agence : un sac à main et un bidon d'eau de Zamzam"
+        ]
+      },
+      "excluded": {
+        "ar": [],
+        "fr": []
+      },
       "itinerary": [
-        { "days": "اليوم 1", "title": "السفر إلى المدينة المنورة", "text": "التجمع في المطار قبل الإقلاع بأربع ساعات، ثم الوصول والانتقال إلى الفندق وتوزيع الغرف." },
-        { "days": "الأيام 2 إلى 5", "title": "الإقامة في المدينة", "text": "الصلاة في المسجد النبوي، وزيارة مسجد قباء وشهداء أحد ومسجد القبلتين مع المرشد." },
-        { "days": "اليوم 6", "title": "الإحرام والتوجه إلى مكة", "text": "الإحرام من ميقات ذي الحليفة (أبيار علي)، ثم الوصول إلى مكة وأداء العمرة مع المجموعة." },
-        { "days": "الأيام 7 إلى 14", "title": "الإقامة في مكة", "text": "التفرغ للصلاة والطواف في المسجد الحرام، مع جولة إلى جبل النور وعرفات ومنى ومزدلفة." },
-        { "days": "اليوم 15", "title": "طواف الوداع والعودة", "text": "طواف الوداع، ثم الانتقال إلى مطار جدة والعودة." }
+        {
+          "title": {
+            "ar": "السفر من الجزائر إلى المدينة المنورة",
+            "fr": "D'Alger à Médine"
+          },
+          "text": {
+            "ar": "رحلة مباشرة إلى المدينة المنورة، ثم الانتقال إلى الفندق.",
+            "fr": "Vol direct jusqu'à Médine, puis installation à l'hôtel."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في المدينة المنورة",
+            "fr": "Séjour à Médine"
+          },
+          "text": {
+            "ar": "الصلاة في المسجد النبوي والسلام على رسول الله ﷺ.",
+            "fr": "Prières à la Mosquée du Prophète ﷺ et salutations au Messager de Dieu."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإحرام والتوجه إلى مكة",
+            "fr": "Ihram et départ pour La Mecque"
+          },
+          "text": {
+            "ar": "الإحرام من ميقات أهل المدينة، ذي الحليفة (أبيار علي)، ثم السفر إلى مكة وأداء العمرة.",
+            "fr": "Entrée en ihram au miqat de Médine, Dhoul Houlayfa (Abyar Ali), puis route vers La Mecque et accomplissement de la Omra."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في مكة المكرمة",
+            "fr": "Séjour à La Mecque"
+          },
+          "text": {
+            "ar": "الصلاة والطواف في المسجد الحرام، والإقامة في الفندق الذي اخترته.",
+            "fr": "Prières et tawaf à la Mosquée sacrée, avec hébergement dans l'hôtel que vous avez choisi."
+          }
+        },
+        {
+          "title": {
+            "ar": "العودة عبر جدة",
+            "fr": "Retour par Djeddah"
+          },
+          "text": {
+            "ar": "الانتقال إلى مطار جدة، ثم رحلة مباشرة إلى الجزائر.",
+            "fr": "Transfert à l'aéroport de Djeddah, puis vol direct vers Alger."
+          }
+        }
       ]
     },
     {
-      "id": "ramadan",
-      "name": "عمرة رمضان، العشر الأواخر",
-      "summary": "العشر الأواخر في مكة قرب الحرم، مع التراويح والتهجد وصلاة العيد.",
-      "suits": "من يريد إحياء العشر الأواخر في المسجد الحرام",
-      "start": "2027-02-25",
-      "end": "2027-03-11",
-      "seats": 40,
-      "nights": { "makkah": 14, "madinah": 0 },
-      "hotels": {
-        "makkah": { "name": "فندق 4 نجوم", "distance": "حوالي 600 م عن الحرم" }
+      "id": "january",
+      "name": {
+        "ar": "عمرة جانفي",
+        "fr": "Omra de janvier"
       },
-      "flight": "رحلة مباشرة ذهاباً وإياباً",
-      "meals": "إفطار وسحور",
-      "prices": { "quad": 340000, "triple": 372000, "double": 430000 },
-      "included": ["تذكرة طيران مباشرة ذهاباً وإياباً", "تأشيرة العمرة", "الإقامة في مكة", "الإفطار والسحور طوال رمضان", "النقل بين المطار والفندق", "مرشد يرافق المجموعة"],
-      "excluded": ["زيارة المدينة المنورة", "المصاريف الشخصية", "الوزن الزائد للأمتعة"],
+      "summary": {
+        "ar": "رحلة مباشرة يوم 13 جانفي، مع أربعة فنادق في مكة، أقربها على 250 متراً.",
+        "fr": "Vol direct le 13 janvier, avec quatre hôtels à La Mecque, le plus proche à 250 m."
+      },
+      "dates": [
+        "2027-01-13"
+      ],
+      "days": null,
+      "seats": null,
+      "direct": true,
+      "route": {
+        "ar": "الجزائر، المدينة المنورة، جدة، الجزائر",
+        "fr": "Alger, Médine, Djeddah, Alger"
+      },
+      "madinah": {
+        "ar": "",
+        "fr": ""
+      },
+      "hotels": [
+        {
+          "name": {
+            "ar": "فندق بدر الماسة",
+            "fr": "Badr Al Massa"
+          },
+          "place": {
+            "ar": "700 متر، شارع إبراهيم الخليل",
+            "fr": "700 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "none",
+          "prices": {
+            "quint": 235000,
+            "quad": 255000,
+            "triple": 285000,
+            "double": 345000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق الماسة دار الفائزين",
+            "fr": "Al Massa Dar Al Fayzin"
+          },
+          "place": {
+            "ar": "600 متر، شارع أجياد",
+            "fr": "600 m, rue Ajyad"
+          },
+          "meals": "none",
+          "prices": {
+            "quint": 265000,
+            "quad": 295000,
+            "triple": 335000,
+            "double": 415000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق ضيافة الرجاء",
+            "fr": "Diyafat Al Raja"
+          },
+          "place": {
+            "ar": "750 متر، شارع إبراهيم الخليل",
+            "fr": "750 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "breakfast",
+          "prices": {
+            "quad": 295000,
+            "triple": 325000,
+            "double": 385000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق مكارم أجياد",
+            "fr": "Makarem Ajyad"
+          },
+          "place": {
+            "ar": "250 متر، شارع أجياد العام",
+            "fr": "250 m, rue Ajyad Al Aam"
+          },
+          "meals": "breakfast",
+          "prices": {
+            "quad": 395000,
+            "triple": 435000,
+            "double": 515000
+          }
+        }
+      ],
+      "included": {
+        "ar": [
+          "تذكرة الطائرة ذهاباً وإياباً (رحلة مباشرة)",
+          "إجراءات استخراج التأشيرة",
+          "الإقامة بالفنادق المذكورة في البرنامج",
+          "النقل في حافلات مريحة وحديثة",
+          "مرشدون أكفاء لمرافقة المعتمرين",
+          "التأمين الطبي الشامل",
+          "جميع الضرائب",
+          "هدية الوكالة: حقيبة يد وجالون ماء زمزم"
+        ],
+        "fr": [
+          "Billet d'avion aller-retour (vol direct)",
+          "Démarches de visa",
+          "Hébergement dans les hôtels du programme",
+          "Transport en bus modernes et confortables",
+          "Guides qualifiés pour accompagner les pèlerins",
+          "Assurance médicale complète",
+          "Toutes les taxes",
+          "Cadeau de l'agence : un sac à main et un bidon d'eau de Zamzam"
+        ]
+      },
+      "excluded": {
+        "ar": [],
+        "fr": []
+      },
       "itinerary": [
-        { "days": "اليوم 1", "title": "السفر محرمين إلى مكة", "text": "الاستعداد للإحرام قبل الركوب، والنية عند محاذاة الميقات في الطائرة، ثم الوصول إلى مكة وأداء العمرة." },
-        { "days": "الأيام 2 إلى 12", "title": "ليالي رمضان", "text": "الصلوات والتراويح والتهجد في المسجد الحرام، مع إفطار وسحور في الفندق ودروس يومية قصيرة مع المرشد." },
-        { "days": "الأيام 13 إلى 14", "title": "ختام رمضان والعيد", "text": "حضور ختم القرآن وصلاة العيد في الحرم. يوم العيد يتحدد برؤية الهلال." },
-        { "days": "اليوم 15", "title": "طواف الوداع والعودة", "text": "طواف الوداع، ثم الانتقال إلى مطار جدة والعودة." }
+        {
+          "title": {
+            "ar": "السفر من الجزائر إلى المدينة المنورة",
+            "fr": "D'Alger à Médine"
+          },
+          "text": {
+            "ar": "رحلة مباشرة إلى المدينة المنورة، ثم الانتقال إلى الفندق.",
+            "fr": "Vol direct jusqu'à Médine, puis installation à l'hôtel."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في المدينة المنورة",
+            "fr": "Séjour à Médine"
+          },
+          "text": {
+            "ar": "الصلاة في المسجد النبوي والسلام على رسول الله ﷺ.",
+            "fr": "Prières à la Mosquée du Prophète ﷺ et salutations au Messager de Dieu."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإحرام والتوجه إلى مكة",
+            "fr": "Ihram et départ pour La Mecque"
+          },
+          "text": {
+            "ar": "الإحرام من ميقات أهل المدينة، ذي الحليفة (أبيار علي)، ثم السفر إلى مكة وأداء العمرة.",
+            "fr": "Entrée en ihram au miqat de Médine, Dhoul Houlayfa (Abyar Ali), puis route vers La Mecque et accomplissement de la Omra."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في مكة المكرمة",
+            "fr": "Séjour à La Mecque"
+          },
+          "text": {
+            "ar": "الصلاة والطواف في المسجد الحرام، والإقامة في الفندق الذي اخترته.",
+            "fr": "Prières et tawaf à la Mosquée sacrée, avec hébergement dans l'hôtel que vous avez choisi."
+          }
+        },
+        {
+          "title": {
+            "ar": "العودة عبر جدة",
+            "fr": "Retour par Djeddah"
+          },
+          "text": {
+            "ar": "الانتقال إلى مطار جدة، ثم رحلة مباشرة إلى الجزائر.",
+            "fr": "Transfert à l'aéroport de Djeddah, puis vol direct vers Alger."
+          }
+        }
       ]
     },
     {
-      "id": "comfort",
-      "name": "العمرة المريحة",
-      "summary": "فنادق على خطوات من الحرمين ورحلة مباشرة، مناسبة لكبار السن.",
-      "suits": "العائلات وكبار السن ومن وقته محدود",
-      "start": "2027-03-24",
-      "end": "2027-04-02",
-      "seats": 30,
-      "nights": { "makkah": 5, "madinah": 4 },
-      "hotels": {
-        "makkah": { "name": "فندق 5 نجوم", "distance": "حوالي 150 م عن الحرم" },
-        "madinah": { "name": "فندق 5 نجوم", "distance": "حوالي 100 م عن المسجد النبوي" }
+      "id": "early-ramadan",
+      "name": {
+        "ar": "رحلة أوائل رمضان",
+        "fr": "Omra début Ramadan"
       },
-      "flight": "رحلة مباشرة ذهاباً وإياباً",
-      "meals": "فطور الصباح والعشاء",
-      "prices": { "quad": 310000, "triple": 335000, "double": 385000 },
-      "included": ["تذكرة طيران مباشرة ذهاباً وإياباً", "تأشيرة العمرة", "الإقامة في مكة والمدينة", "فطور الصباح والعشاء", "نقل خاص بين المدينتين", "مزارات مكة والمدينة", "مرشد ومساعدة لكبار السن"],
-      "excluded": ["وجبة الغداء", "المصاريف الشخصية", "الوزن الزائد للأمتعة"],
+      "summary": {
+        "ar": "ابدأ رمضان في الحرمين، مع سبعة فنادق للاختيار في مكة.",
+        "fr": "Commencez le Ramadan aux deux Lieux saints, avec sept hôtels au choix à La Mecque."
+      },
+      "dates": [
+        "2027-02-09",
+        "2027-02-10"
+      ],
+      "days": null,
+      "seats": null,
+      "direct": true,
+      "route": {
+        "ar": "الجزائر، المدينة المنورة، جدة، الجزائر",
+        "fr": "Alger, Médine, Djeddah, Alger"
+      },
+      "madinah": {
+        "ar": "قصر الأنصار قولدن توليب، المنطقة الشمالية",
+        "fr": "Golden Tulip Qasr Al Ansar, zone nord"
+      },
+      "hotels": [
+        {
+          "name": {
+            "ar": "فندق ملتقى الأخيار",
+            "fr": "Moltaqa Al Akhyar"
+          },
+          "place": {
+            "ar": "شارع إبراهيم الخليل",
+            "fr": "Rue Ibrahim Al Khalil"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 285000,
+            "quad": 295000,
+            "triple": 325000,
+            "double": 375000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق بدر الماسة",
+            "fr": "Badr Al Massa"
+          },
+          "place": {
+            "ar": "700 متر، شارع إبراهيم الخليل",
+            "fr": "700 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 305000,
+            "quad": 325000,
+            "triple": 355000,
+            "double": 435000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق جادة أجياد",
+            "fr": "Jadat Ajyad"
+          },
+          "place": {
+            "ar": "550 متر، شارع أجياد السد",
+            "fr": "550 m, rue Ajyad Al Sad"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 325000,
+            "quad": 345000,
+            "triple": 385000,
+            "double": 485000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق الماسة دار الفائزين",
+            "fr": "Al Massa Dar Al Fayzin"
+          },
+          "place": {
+            "ar": "600 متر، شارع أجياد",
+            "fr": "600 m, rue Ajyad"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 345000,
+            "quad": 365000,
+            "triple": 415000,
+            "double": 525000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق إعمار غراند",
+            "fr": "Emaar Grand"
+          },
+          "place": {
+            "ar": "700 متر، شارع إبراهيم الخليل",
+            "fr": "700 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "iftar_or_suhoor",
+          "prices": {
+            "quad": 415000,
+            "triple": 455000,
+            "double": 525000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق الشهداء",
+            "fr": "Al Shohada"
+          },
+          "place": {
+            "ar": "450 متر، شارع أجياد العام",
+            "fr": "450 m, rue Ajyad Al Aam"
+          },
+          "meals": "iftar_or_suhoor",
+          "prices": {
+            "quad": 525000,
+            "triple": 575000,
+            "double": 685000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق أنجم",
+            "fr": "Anjum"
+          },
+          "place": {
+            "ar": "شارع جبل الكعبة، مقابل التوسعة",
+            "fr": "Rue Jabal Al Kaaba, face à l'extension"
+          },
+          "meals": "iftar_or_suhoor",
+          "prices": {
+            "quad": 565000,
+            "triple": 645000,
+            "double": 805000
+          }
+        }
+      ],
+      "included": {
+        "ar": [
+          "تذكرة الطائرة ذهاباً وإياباً (رحلة مباشرة)",
+          "الإقامة بالفنادق المذكورة في البرنامج"
+        ],
+        "fr": [
+          "Billet d'avion aller-retour (vol direct)",
+          "Hébergement dans les hôtels du programme"
+        ]
+      },
+      "excluded": {
+        "ar": [],
+        "fr": []
+      },
       "itinerary": [
-        { "days": "اليوم 1", "title": "السفر إلى المدينة المنورة", "text": "التجمع في المطار، ثم الوصول والانتقال مباشرة إلى فندق مجاور للمسجد النبوي." },
-        { "days": "الأيام 2 إلى 4", "title": "الإقامة في المدينة", "text": "الصلاة في المسجد النبوي، وجولة صباحية إلى قباء وأحد بوتيرة تناسب كبار السن." },
-        { "days": "اليوم 5", "title": "الإحرام والتوجه إلى مكة", "text": "الإحرام من ذي الحليفة، ثم الوصول والراحة في الفندق قبل أداء العمرة مع المرشد." },
-        { "days": "الأيام 6 إلى 9", "title": "الإقامة في مكة", "text": "الصلاة في المسجد الحرام على خطوات من الفندق، مع جولة اختيارية إلى المشاعر." },
-        { "days": "اليوم 10", "title": "طواف الوداع والعودة", "text": "طواف الوداع، ثم الانتقال إلى مطار جدة والعودة." }
+        {
+          "title": {
+            "ar": "السفر من الجزائر إلى المدينة المنورة",
+            "fr": "D'Alger à Médine"
+          },
+          "text": {
+            "ar": "رحلة مباشرة إلى المدينة المنورة، ثم الانتقال إلى الفندق.",
+            "fr": "Vol direct jusqu'à Médine, puis installation à l'hôtel."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في المدينة المنورة",
+            "fr": "Séjour à Médine"
+          },
+          "text": {
+            "ar": "الصلاة في المسجد النبوي والسلام على رسول الله ﷺ.",
+            "fr": "Prières à la Mosquée du Prophète ﷺ et salutations au Messager de Dieu."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإحرام والتوجه إلى مكة",
+            "fr": "Ihram et départ pour La Mecque"
+          },
+          "text": {
+            "ar": "الإحرام من ميقات أهل المدينة، ذي الحليفة (أبيار علي)، ثم السفر إلى مكة وأداء العمرة.",
+            "fr": "Entrée en ihram au miqat de Médine, Dhoul Houlayfa (Abyar Ali), puis route vers La Mecque et accomplissement de la Omra."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في مكة المكرمة",
+            "fr": "Séjour à La Mecque"
+          },
+          "text": {
+            "ar": "الصلاة والطواف في المسجد الحرام، والإقامة في الفندق الذي اخترته.",
+            "fr": "Prières et tawaf à la Mosquée sacrée, avec hébergement dans l'hôtel que vous avez choisi."
+          }
+        },
+        {
+          "title": {
+            "ar": "العودة عبر جدة",
+            "fr": "Retour par Djeddah"
+          },
+          "text": {
+            "ar": "الانتقال إلى مطار جدة، ثم رحلة مباشرة إلى الجزائر.",
+            "fr": "Transfert à l'aéroport de Djeddah, puis vol direct vers Alger."
+          }
+        }
+      ]
+    },
+    {
+      "id": "late-ramadan",
+      "name": {
+        "ar": "رحلة أواخر رمضان",
+        "fr": "Omra fin Ramadan"
+      },
+      "summary": {
+        "ar": "أواخر رمضان في الحرمين، مع سبعة فنادق للاختيار في مكة.",
+        "fr": "La fin du Ramadan aux Lieux saints, avec sept hôtels au choix à La Mecque."
+      },
+      "dates": [
+        "2027-02-23",
+        "2027-02-24"
+      ],
+      "days": null,
+      "seats": null,
+      "direct": true,
+      "route": {
+        "ar": "الجزائر، المدينة المنورة، جدة، الجزائر",
+        "fr": "Alger, Médine, Djeddah, Alger"
+      },
+      "madinah": {
+        "ar": "قصر الأنصار قولدن توليب، المنطقة الشمالية",
+        "fr": "Golden Tulip Qasr Al Ansar, zone nord"
+      },
+      "hotels": [
+        {
+          "name": {
+            "ar": "فندق ملتقى الأخيار",
+            "fr": "Moltaqa Al Akhyar"
+          },
+          "place": {
+            "ar": "شارع إبراهيم الخليل",
+            "fr": "Rue Ibrahim Al Khalil"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 385000,
+            "quad": 415000,
+            "triple": 465000,
+            "double": 575000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق بدر الماسة",
+            "fr": "Badr Al Massa"
+          },
+          "place": {
+            "ar": "700 متر، شارع إبراهيم الخليل",
+            "fr": "700 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 435000,
+            "quad": 475000,
+            "triple": 565000,
+            "double": 715000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق جادة أجياد",
+            "fr": "Jadat Ajyad"
+          },
+          "place": {
+            "ar": "550 متر، شارع أجياد السد",
+            "fr": "550 m, rue Ajyad Al Sad"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 445000,
+            "quad": 485000,
+            "triple": 575000,
+            "double": 715000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق الماسة دار الفائزين",
+            "fr": "Al Massa Dar Al Fayzin"
+          },
+          "place": {
+            "ar": "600 متر، شارع أجياد",
+            "fr": "600 m, rue Ajyad"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 505000,
+            "quad": 555000,
+            "triple": 675000,
+            "double": 895000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق إعمار غراند",
+            "fr": "Emaar Grand"
+          },
+          "place": {
+            "ar": "700 متر، شارع إبراهيم الخليل",
+            "fr": "700 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "iftar_or_suhoor",
+          "prices": {
+            "quad": 625000,
+            "triple": 725000,
+            "double": 915000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق الشهداء",
+            "fr": "Al Shohada"
+          },
+          "place": {
+            "ar": "450 متر، شارع أجياد العام",
+            "fr": "450 m, rue Ajyad Al Aam"
+          },
+          "meals": "iftar_or_suhoor",
+          "prices": {
+            "quad": 775000,
+            "triple": 885000,
+            "double": 1095000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق أنجم",
+            "fr": "Anjum"
+          },
+          "place": {
+            "ar": "شارع جبل الكعبة، مقابل التوسعة",
+            "fr": "Rue Jabal Al Kaaba, face à l'extension"
+          },
+          "meals": "iftar_or_suhoor",
+          "prices": {
+            "quad": 945000,
+            "triple": 1070000,
+            "double": 1295000
+          }
+        }
+      ],
+      "included": {
+        "ar": [
+          "تذكرة الطائرة ذهاباً وإياباً (رحلة مباشرة)",
+          "الإقامة بالفنادق المذكورة في البرنامج"
+        ],
+        "fr": [
+          "Billet d'avion aller-retour (vol direct)",
+          "Hébergement dans les hôtels du programme"
+        ]
+      },
+      "excluded": {
+        "ar": [],
+        "fr": []
+      },
+      "itinerary": [
+        {
+          "title": {
+            "ar": "السفر من الجزائر إلى المدينة المنورة",
+            "fr": "D'Alger à Médine"
+          },
+          "text": {
+            "ar": "رحلة مباشرة إلى المدينة المنورة، ثم الانتقال إلى الفندق.",
+            "fr": "Vol direct jusqu'à Médine, puis installation à l'hôtel."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في المدينة المنورة",
+            "fr": "Séjour à Médine"
+          },
+          "text": {
+            "ar": "الصلاة في المسجد النبوي والسلام على رسول الله ﷺ.",
+            "fr": "Prières à la Mosquée du Prophète ﷺ et salutations au Messager de Dieu."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإحرام والتوجه إلى مكة",
+            "fr": "Ihram et départ pour La Mecque"
+          },
+          "text": {
+            "ar": "الإحرام من ميقات أهل المدينة، ذي الحليفة (أبيار علي)، ثم السفر إلى مكة وأداء العمرة.",
+            "fr": "Entrée en ihram au miqat de Médine, Dhoul Houlayfa (Abyar Ali), puis route vers La Mecque et accomplissement de la Omra."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في مكة المكرمة",
+            "fr": "Séjour à La Mecque"
+          },
+          "text": {
+            "ar": "الصلاة والطواف في المسجد الحرام، والإقامة في الفندق الذي اخترته.",
+            "fr": "Prières et tawaf à la Mosquée sacrée, avec hébergement dans l'hôtel que vous avez choisi."
+          }
+        },
+        {
+          "title": {
+            "ar": "العودة عبر جدة",
+            "fr": "Retour par Djeddah"
+          },
+          "text": {
+            "ar": "الانتقال إلى مطار جدة، ثم رحلة مباشرة إلى الجزائر.",
+            "fr": "Transfert à l'aéroport de Djeddah, puis vol direct vers Alger."
+          }
+        }
+      ]
+    },
+    {
+      "id": "shaaban-ramadan",
+      "name": {
+        "ar": "رحلة شعبان رمضان",
+        "fr": "Omra Chaabane-Ramadan"
+      },
+      "summary": {
+        "ar": "رحلة بين شعبان ورمضان، مع سبعة فنادق للاختيار في مكة.",
+        "fr": "Un voyage entre Chaabane et Ramadan, avec sept hôtels au choix à La Mecque."
+      },
+      "dates": [],
+      "days": null,
+      "seats": null,
+      "direct": true,
+      "route": {
+        "ar": "الجزائر، المدينة المنورة، جدة، الجزائر",
+        "fr": "Alger, Médine, Djeddah, Alger"
+      },
+      "madinah": {
+        "ar": "قصر الأنصار قولدن توليب، المنطقة الشمالية",
+        "fr": "Golden Tulip Qasr Al Ansar, zone nord"
+      },
+      "hotels": [
+        {
+          "name": {
+            "ar": "فندق ملتقى الأخيار",
+            "fr": "Moltaqa Al Akhyar"
+          },
+          "place": {
+            "ar": "شارع إبراهيم الخليل",
+            "fr": "Rue Ibrahim Al Khalil"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 265000,
+            "quad": 285000,
+            "triple": 315000,
+            "double": 375000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق بدر الماسة",
+            "fr": "Badr Al Massa"
+          },
+          "place": {
+            "ar": "700 متر، شارع إبراهيم الخليل",
+            "fr": "700 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 285000,
+            "quad": 305000,
+            "triple": 345000,
+            "double": 425000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق جادة أجياد",
+            "fr": "Jadat Ajyad"
+          },
+          "place": {
+            "ar": "550 متر، شارع أجياد السد",
+            "fr": "550 m, rue Ajyad Al Sad"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 305000,
+            "quad": 325000,
+            "triple": 375000,
+            "double": 465000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق الماسة دار الفائزين",
+            "fr": "Al Massa Dar Al Fayzin"
+          },
+          "place": {
+            "ar": "600 متر، شارع أجياد",
+            "fr": "600 m, rue Ajyad"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 335000,
+            "quad": 355000,
+            "triple": 405000,
+            "double": 515000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق إعمار غراند",
+            "fr": "Emaar Grand"
+          },
+          "place": {
+            "ar": "700 متر، شارع إبراهيم الخليل",
+            "fr": "700 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "iftar_or_suhoor",
+          "prices": {
+            "quad": 395000,
+            "triple": 435000,
+            "double": 515000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق الشهداء",
+            "fr": "Al Shohada"
+          },
+          "place": {
+            "ar": "450 متر، شارع أجياد العام",
+            "fr": "450 m, rue Ajyad Al Aam"
+          },
+          "meals": "iftar_or_suhoor",
+          "prices": {
+            "quad": 515000,
+            "triple": 565000,
+            "double": 675000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق أنجم",
+            "fr": "Anjum"
+          },
+          "place": {
+            "ar": "شارع جبل الكعبة، مقابل التوسعة",
+            "fr": "Rue Jabal Al Kaaba, face à l'extension"
+          },
+          "meals": "iftar_or_suhoor",
+          "prices": {
+            "quad": 555000,
+            "triple": 635000,
+            "double": 795000
+          }
+        }
+      ],
+      "included": {
+        "ar": [
+          "تذكرة الطائرة ذهاباً وإياباً (رحلة مباشرة)",
+          "الإقامة بالفنادق المذكورة في البرنامج"
+        ],
+        "fr": [
+          "Billet d'avion aller-retour (vol direct)",
+          "Hébergement dans les hôtels du programme"
+        ]
+      },
+      "excluded": {
+        "ar": [],
+        "fr": []
+      },
+      "itinerary": [
+        {
+          "title": {
+            "ar": "السفر من الجزائر إلى المدينة المنورة",
+            "fr": "D'Alger à Médine"
+          },
+          "text": {
+            "ar": "رحلة مباشرة إلى المدينة المنورة، ثم الانتقال إلى الفندق.",
+            "fr": "Vol direct jusqu'à Médine, puis installation à l'hôtel."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في المدينة المنورة",
+            "fr": "Séjour à Médine"
+          },
+          "text": {
+            "ar": "الصلاة في المسجد النبوي والسلام على رسول الله ﷺ.",
+            "fr": "Prières à la Mosquée du Prophète ﷺ et salutations au Messager de Dieu."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإحرام والتوجه إلى مكة",
+            "fr": "Ihram et départ pour La Mecque"
+          },
+          "text": {
+            "ar": "الإحرام من ميقات أهل المدينة، ذي الحليفة (أبيار علي)، ثم السفر إلى مكة وأداء العمرة.",
+            "fr": "Entrée en ihram au miqat de Médine, Dhoul Houlayfa (Abyar Ali), puis route vers La Mecque et accomplissement de la Omra."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في مكة المكرمة",
+            "fr": "Séjour à La Mecque"
+          },
+          "text": {
+            "ar": "الصلاة والطواف في المسجد الحرام، والإقامة في الفندق الذي اخترته.",
+            "fr": "Prières et tawaf à la Mosquée sacrée, avec hébergement dans l'hôtel que vous avez choisi."
+          }
+        },
+        {
+          "title": {
+            "ar": "العودة عبر جدة",
+            "fr": "Retour par Djeddah"
+          },
+          "text": {
+            "ar": "الانتقال إلى مطار جدة، ثم رحلة مباشرة إلى الجزائر.",
+            "fr": "Transfert à l'aéroport de Djeddah, puis vol direct vers Alger."
+          }
+        }
+      ]
+    },
+    {
+      "id": "full-ramadan",
+      "name": {
+        "ar": "رحلة شهر رمضان",
+        "fr": "Omra du mois de Ramadan"
+      },
+      "summary": {
+        "ar": "شهر رمضان في الحرمين، مع ثلاثة فنادق للاختيار في مكة.",
+        "fr": "Le mois de Ramadan aux Lieux saints, avec trois hôtels au choix à La Mecque."
+      },
+      "dates": [],
+      "days": null,
+      "seats": null,
+      "direct": true,
+      "route": {
+        "ar": "الجزائر، المدينة المنورة، جدة، الجزائر",
+        "fr": "Alger, Médine, Djeddah, Alger"
+      },
+      "madinah": {
+        "ar": "قصر الأنصار قولدن توليب، المنطقة الشمالية",
+        "fr": "Golden Tulip Qasr Al Ansar, zone nord"
+      },
+      "hotels": [
+        {
+          "name": {
+            "ar": "فندق ملتقى الأخيار",
+            "fr": "Moltaqa Al Akhyar"
+          },
+          "place": {
+            "ar": "شارع إبراهيم الخليل",
+            "fr": "Rue Ibrahim Al Khalil"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 455000,
+            "quad": 495000,
+            "triple": 575000,
+            "double": 745000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق بدر الماسة",
+            "fr": "Badr Al Massa"
+          },
+          "place": {
+            "ar": "700 متر، شارع إبراهيم الخليل",
+            "fr": "700 m, rue Ibrahim Al Khalil"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 515000,
+            "quad": 585000,
+            "triple": 675000,
+            "double": 905000
+          }
+        },
+        {
+          "name": {
+            "ar": "فندق جادة أجياد",
+            "fr": "Jadat Ajyad"
+          },
+          "place": {
+            "ar": "550 متر، شارع أجياد السد",
+            "fr": "550 m, rue Ajyad Al Sad"
+          },
+          "meals": "",
+          "prices": {
+            "quint": 515000,
+            "quad": 585000,
+            "triple": 675000,
+            "double": 905000
+          }
+        }
+      ],
+      "included": {
+        "ar": [
+          "تذكرة الطائرة ذهاباً وإياباً (رحلة مباشرة)",
+          "الإقامة بالفنادق المذكورة في البرنامج"
+        ],
+        "fr": [
+          "Billet d'avion aller-retour (vol direct)",
+          "Hébergement dans les hôtels du programme"
+        ]
+      },
+      "excluded": {
+        "ar": [],
+        "fr": []
+      },
+      "itinerary": [
+        {
+          "title": {
+            "ar": "السفر من الجزائر إلى المدينة المنورة",
+            "fr": "D'Alger à Médine"
+          },
+          "text": {
+            "ar": "رحلة مباشرة إلى المدينة المنورة، ثم الانتقال إلى الفندق.",
+            "fr": "Vol direct jusqu'à Médine, puis installation à l'hôtel."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في المدينة المنورة",
+            "fr": "Séjour à Médine"
+          },
+          "text": {
+            "ar": "الصلاة في المسجد النبوي والسلام على رسول الله ﷺ.",
+            "fr": "Prières à la Mosquée du Prophète ﷺ et salutations au Messager de Dieu."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإحرام والتوجه إلى مكة",
+            "fr": "Ihram et départ pour La Mecque"
+          },
+          "text": {
+            "ar": "الإحرام من ميقات أهل المدينة، ذي الحليفة (أبيار علي)، ثم السفر إلى مكة وأداء العمرة.",
+            "fr": "Entrée en ihram au miqat de Médine, Dhoul Houlayfa (Abyar Ali), puis route vers La Mecque et accomplissement de la Omra."
+          }
+        },
+        {
+          "title": {
+            "ar": "الإقامة في مكة المكرمة",
+            "fr": "Séjour à La Mecque"
+          },
+          "text": {
+            "ar": "الصلاة والطواف في المسجد الحرام، والإقامة في الفندق الذي اخترته.",
+            "fr": "Prières et tawaf à la Mosquée sacrée, avec hébergement dans l'hôtel que vous avez choisi."
+          }
+        },
+        {
+          "title": {
+            "ar": "العودة عبر جدة",
+            "fr": "Retour par Djeddah"
+          },
+          "text": {
+            "ar": "الانتقال إلى مطار جدة، ثم رحلة مباشرة إلى الجزائر.",
+            "fr": "Transfert à l'aéroport de Djeddah, puis vol direct vers Alger."
+          }
+        }
       ]
     }
   ]
