@@ -14,8 +14,10 @@
     "number": "213560346679"
   },
   "email": "addechetravel@hotmail.com",
-  "address": "Lot N°01, Rue Ali BOUB1, Bt A N°06, Birtouta, Alger",
+  "address": "Rue Ali Bouhadja, Birtouta, Alger",
   "license": "068",
+  "agrement": "280",
+  "iata": "03214831",
   "programs": [
     {
       "id": "december",
