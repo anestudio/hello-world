@@ -26,8 +26,8 @@
         "fr": "Omra de décembre"
       },
       "summary": {
-        "ar": "رحلة مباشرة يوم 30 ديسمبر، مع ثلاثة فنادق للاختيار في مكة.",
-        "fr": "Vol direct le 30 décembre, avec trois hôtels au choix à La Mecque."
+        "ar": "رحلة مباشرة يوم 30 ديسمبر: 3 ليالٍ في المدينة و10 ليالٍ في مكة، مع ثلاثة فنادق للاختيار في مكة. بقيت أماكن قليلة.",
+        "fr": "Vol direct le 30 décembre : 3 nuits à Médine et 10 nuits à La Mecque, avec trois hôtels au choix à La Mecque. Il reste peu de places."
       },
       "dates": [
         "2026-12-30"
@@ -134,8 +134,8 @@
         },
         {
           "title": {
-            "ar": "الإقامة في المدينة المنورة",
-            "fr": "Séjour à Médine"
+            "ar": "الإقامة في المدينة المنورة (3 ليالٍ)",
+            "fr": "Séjour à Médine (3 nuits)"
           },
           "text": {
             "ar": "الصلاة في المسجد النبوي والسلام على رسول الله ﷺ.",
@@ -154,8 +154,8 @@
         },
         {
           "title": {
-            "ar": "الإقامة في مكة المكرمة",
-            "fr": "Séjour à La Mecque"
+            "ar": "الإقامة في مكة المكرمة (10 ليالٍ)",
+            "fr": "Séjour à La Mecque (10 nuits)"
           },
           "text": {
             "ar": "الصلاة والطواف في المسجد الحرام، والإقامة في الفندق الذي اخترته.",
@@ -181,11 +181,12 @@
         "fr": "Omra de janvier"
       },
       "summary": {
-        "ar": "رحلة مباشرة يوم 13 جانفي، مع أربعة فنادق في مكة، أقربها على 250 متراً.",
-        "fr": "Vol direct le 13 janvier, avec quatre hôtels à La Mecque, le plus proche à 250 m."
+        "ar": "رحلتان مباشرتان يومي 13 و27 جانفي: 3 ليالٍ في المدينة و10 ليالٍ في مكة، مع أربعة فنادق في مكة، أقربها على 250 متراً.",
+        "fr": "Vols directs les 13 et 27 janvier : 3 nuits à Médine et 10 nuits à La Mecque, avec quatre hôtels à La Mecque, le plus proche à 250 m."
       },
       "dates": [
-        "2027-01-13"
+        "2027-01-13",
+        "2027-01-27"
       ],
       "days": null,
       "seats": null,
@@ -195,8 +196,8 @@
         "fr": "Alger, Médine, Djeddah, Alger"
       },
       "madinah": {
-        "ar": "",
-        "fr": ""
+        "ar": "قصر الأنصار قولدن توليب، المنطقة الشمالية",
+        "fr": "Golden Tulip Qasr Al Ansar, zone nord"
       },
       "hotels": [
         {
@@ -305,8 +306,8 @@
         },
         {
           "title": {
-            "ar": "الإقامة في المدينة المنورة",
-            "fr": "Séjour à Médine"
+            "ar": "الإقامة في المدينة المنورة (3 ليالٍ)",
+            "fr": "Séjour à Médine (3 nuits)"
           },
           "text": {
             "ar": "الصلاة في المسجد النبوي والسلام على رسول الله ﷺ.",
@@ -325,8 +326,8 @@
         },
         {
           "title": {
-            "ar": "الإقامة في مكة المكرمة",
-            "fr": "Séjour à La Mecque"
+            "ar": "الإقامة في مكة المكرمة (10 ليالٍ)",
+            "fr": "Séjour à La Mecque (10 nuits)"
           },
           "text": {
             "ar": "الصلاة والطواف في المسجد الحرام، والإقامة في الفندق الذي اخترته.",
@@ -352,8 +353,8 @@
         "fr": "Omra début Ramadan"
       },
       "summary": {
-        "ar": "ابدأ رمضان في الحرمين، مع سبعة فنادق للاختيار في مكة.",
-        "fr": "Commencez le Ramadan aux deux Lieux saints, avec sept hôtels au choix à La Mecque."
+        "ar": "ابدأ رمضان في الحرمين: 3 ليالٍ في المدينة و10 ليالٍ في مكة، مع سبعة فنادق للاختيار في مكة.",
+        "fr": "Commencez le Ramadan aux deux Lieux saints : 3 nuits à Médine et 10 nuits à La Mecque, avec sept hôtels au choix à La Mecque."
       },
       "dates": [
         "2027-02-09",
@@ -491,11 +492,21 @@
       "included": {
         "ar": [
           "تذكرة الطائرة ذهاباً وإياباً (رحلة مباشرة)",
-          "الإقامة بالفنادق المذكورة في البرنامج"
+          "إجراءات استخراج التأشيرة",
+          "الإقامة بالفنادق المذكورة في البرنامج",
+          "النقل في حافلات مريحة وحديثة",
+          "مرشدون أكفاء لمرافقة المعتمرين",
+          "التأمين الطبي الشامل",
+          "جميع الضرائب"
         ],
         "fr": [
           "Billet d'avion aller-retour (vol direct)",
-          "Hébergement dans les hôtels du programme"
+          "Démarches de visa",
+          "Hébergement dans les hôtels du programme",
+          "Transport en bus modernes et confortables",
+          "Guides qualifiés pour accompagner les pèlerins",
+          "Assurance médicale complète",
+          "Toutes les taxes"
         ]
       },
       "excluded": {
@@ -515,8 +526,8 @@
         },
         {
           "title": {
-            "ar": "الإقامة في المدينة المنورة",
-            "fr": "Séjour à Médine"
+            "ar": "الإقامة في المدينة المنورة (3 ليالٍ)",
+            "fr": "Séjour à Médine (3 nuits)"
           },
           "text": {
             "ar": "الصلاة في المسجد النبوي والسلام على رسول الله ﷺ.",
@@ -535,8 +546,8 @@
         },
         {
           "title": {
-            "ar": "الإقامة في مكة المكرمة",
-            "fr": "Séjour à La Mecque"
+            "ar": "الإقامة في مكة المكرمة (10 ليالٍ)",
+            "fr": "Séjour à La Mecque (10 nuits)"
           },
           "text": {
             "ar": "الصلاة والطواف في المسجد الحرام، والإقامة في الفندق الذي اخترته.",
@@ -701,11 +712,21 @@
       "included": {
         "ar": [
           "تذكرة الطائرة ذهاباً وإياباً (رحلة مباشرة)",
-          "الإقامة بالفنادق المذكورة في البرنامج"
+          "إجراءات استخراج التأشيرة",
+          "الإقامة بالفنادق المذكورة في البرنامج",
+          "النقل في حافلات مريحة وحديثة",
+          "مرشدون أكفاء لمرافقة المعتمرين",
+          "التأمين الطبي الشامل",
+          "جميع الضرائب"
         ],
         "fr": [
           "Billet d'avion aller-retour (vol direct)",
-          "Hébergement dans les hôtels du programme"
+          "Démarches de visa",
+          "Hébergement dans les hôtels du programme",
+          "Transport en bus modernes et confortables",
+          "Guides qualifiés pour accompagner les pèlerins",
+          "Assurance médicale complète",
+          "Toutes les taxes"
         ]
       },
       "excluded": {
@@ -908,11 +929,21 @@
       "included": {
         "ar": [
           "تذكرة الطائرة ذهاباً وإياباً (رحلة مباشرة)",
-          "الإقامة بالفنادق المذكورة في البرنامج"
+          "إجراءات استخراج التأشيرة",
+          "الإقامة بالفنادق المذكورة في البرنامج",
+          "النقل في حافلات مريحة وحديثة",
+          "مرشدون أكفاء لمرافقة المعتمرين",
+          "التأمين الطبي الشامل",
+          "جميع الضرائب"
         ],
         "fr": [
           "Billet d'avion aller-retour (vol direct)",
-          "Hébergement dans les hôtels du programme"
+          "Démarches de visa",
+          "Hébergement dans les hôtels du programme",
+          "Transport en bus modernes et confortables",
+          "Guides qualifiés pour accompagner les pèlerins",
+          "Assurance médicale complète",
+          "Toutes les taxes"
         ]
       },
       "excluded": {
@@ -1050,11 +1081,21 @@
       "included": {
         "ar": [
           "تذكرة الطائرة ذهاباً وإياباً (رحلة مباشرة)",
-          "الإقامة بالفنادق المذكورة في البرنامج"
+          "إجراءات استخراج التأشيرة",
+          "الإقامة بالفنادق المذكورة في البرنامج",
+          "النقل في حافلات مريحة وحديثة",
+          "مرشدون أكفاء لمرافقة المعتمرين",
+          "التأمين الطبي الشامل",
+          "جميع الضرائب"
         ],
         "fr": [
           "Billet d'avion aller-retour (vol direct)",
-          "Hébergement dans les hôtels du programme"
+          "Démarches de visa",
+          "Hébergement dans les hôtels du programme",
+          "Transport en bus modernes et confortables",
+          "Guides qualifiés pour accompagner les pèlerins",
+          "Assurance médicale complète",
+          "Toutes les taxes"
         ]
       },
       "excluded": {
