@@ -1332,6 +1332,48 @@
   ],
   "visas": [
     {
+      "id": "saudi-tourism",
+      "name": {
+        "ar": "التأشيرة السياحية السعودية",
+        "fr": "Visa touristique Arabie saoudite"
+      },
+      "summary": {
+        "ar": "ملف كامل من الجزائر، أو طريق أسهل لمن لديه تأشيرة شنغن أو أمريكا أو بريطانيا.",
+        "fr": "Dossier complet depuis l'Algérie, ou voie plus simple avec un visa Schengen, américain ou britannique."
+      },
+      "stay": {
+        "ar": "",
+        "fr": ""
+      },
+      "delay": {
+        "ar": "",
+        "fr": ""
+      },
+      "documents": {
+        "ar": [
+          "جواز سفر صالح لأكثر من 6 أشهر",
+          "صورتان شخصيتان حديثتان بخلفية بيضاء",
+          "تذكرة ذهاب وإياب وحجز فندق",
+          "تأمين صحي يغطي مدة الإقامة",
+          "كشف حساب بنكي مختوم لآخر 3 أشهر",
+          "ما يثبت المهنة: شهادة عمل للموظف، سجل تجاري للتاجر، شهادة مدرسية للطالب"
+        ],
+        "fr": [
+          "Passeport valable plus de 6 mois",
+          "2 photos d'identité récentes sur fond blanc",
+          "Billet aller-retour et réservation d'hôtel",
+          "Assurance santé couvrant le séjour",
+          "Relevé bancaire cacheté des 3 derniers mois",
+          "Justificatif de profession : attestation de travail, registre de commerce ou certificat de scolarité"
+        ]
+      },
+      "note": {
+        "ar": "من لديه تأشيرة سارية من شنغن أو أمريكا أو بريطانيا، سبق أن دخل بها وعليها ختم الدخول، قد يحصل على التأشيرة السعودية بطريق أسهل. هذه التأشيرة ليست للعمل ولا للحج. لا تشترِ تذكرة غير قابلة للاسترداد قبل صدور التأشيرة.",
+        "fr": "Avec un visa Schengen, américain ou britannique valide, déjà utilisé et portant le tampon d'entrée, la démarche peut être plus simple. Ce visa ne permet ni de travailler ni d'accomplir le Hadj. N'achetez pas de billet non remboursable avant d'avoir le visa."
+      },
+      "price": null
+    },
+    {
       "id": "china",
       "name": {
         "ar": "تأشيرة الصين",
