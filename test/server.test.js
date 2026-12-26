@@ -5,7 +5,7 @@ import mysql from 'mysql2/promise';
 import { openDb } from '../lib/db.js';
 import { site, availability } from '../lib/site.js';
 import { toForm } from '../lib/program.js';
-import { createNotifier } from '../lib/mail.js';
+import { createNotifier, mailAccount } from '../lib/mail.js';
 import { dateList } from '../lib/i18n.js';
 import { csvCell } from '../lib/registration.js';
 
@@ -206,4 +206,12 @@ test('a database that is down gives an error page, not a crash', async () => {
   assert.equal((await fetch(`${at}/style.css`)).status, 200);
   app.close();
   await down.close();
+});
+
+test('the email account comes from Gmail settings or an SMTP address', () => {
+  const gmail = mailAccount({ GMAIL_USER: 'agency@gmail.com ', GMAIL_APP_PASSWORD: 'abcd efgh ijkl mnop' });
+  assert.equal(gmail.from, 'agency@gmail.com');
+  assert.deepEqual(gmail.smtp.auth, { user: 'agency@gmail.com', pass: 'abcdefghijklmnop' });
+  assert.deepEqual(mailAccount({ SMTP_URL: 'smtps://x', MAIL_FROM: 'a@b.c' }), { from: 'a@b.c', smtp: 'smtps://x' });
+  assert.equal(mailAccount({ GMAIL_USER: 'agency@gmail.com' }), null);
 });
