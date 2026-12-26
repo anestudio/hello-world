@@ -54,3 +54,7 @@ DB_NAME=umrah DB_USER=umrah DB_PASSWORD='...' ADMIN_PASSWORD='كلمة-سر-قو
 ## التطبيق
 
 الموقع يُثبَّت كتطبيق على الهاتف (`lib/pwa.js` و`lib/service-worker.js`). يحفظ الهاتف دليل المعتمر فقط (`/guide`) ليفتح بدون إنترنت، ولا يحفظ صفحات الإدارة ولا الطلبات. لوحة الإدارة تطبيق ثانٍ يُثبَّت من `/admin`، والدخول إليها يبقى 30 يوماً في الجهاز (`lib/session.js`)؛ تغيير `ADMIN_PASSWORD` يُخرج كل الأجهزة. الأيقونات في `public/icons`.
+
+### نسخة Google Play
+
+`android/twa-manifest.json` هو وصف تطبيق أندرويد (`com.addechevoyages.app`) لأداة Bubblewrap: التطبيق يفتح الموقع نفسه، فكل تعديل في الموقع يظهر فيه دون تحديث. لإصدار نسخة جديدة ارفع `appVersionCode`. مفتاح التوقيع لا يُحفظ في المستودع. الموقع يعترف بالتطبيق عبر `/.well-known/assetlinks.json` وقائمة `android.fingerprints` في `content/site.json`: أضف إليها بصمة مفتاح Google Play بعد أول رفع، وإلا يظهر شريط العنوان داخل التطبيق.

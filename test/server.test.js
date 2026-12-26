@@ -254,12 +254,23 @@ test('the app can be installed and keeps only its guide', async () => {
     assert.ok(m.name && m.start_url.startsWith(m.scope));
     for (const i of m.icons) assert.equal((await fetch(base + i.src)).headers.get('content-type'), 'image/png', i.src);
   }
+  const [link] = JSON.parse((await get('/.well-known/assetlinks.json')).text);
+  assert.match(link.target.sha256_cert_fingerprints[0], /^([0-9A-F]{2}:){31}[0-9A-F]{2}$/);
   const sw = await get('/sw.js');
   const files = JSON.parse(/const FILES = (\[.*\]);/.exec(sw.text)[1]);
   assert.match(sw.text, /const CACHE = 'guide-[0-9a-f]{12}'/);
   assert.ok(files.includes('/guide') && files.includes('/fr/guide') && !files.some((f) => f.includes('admin')));
   for (const f of files) assert.equal((await get(f)).status, 200, f);
   assert.ok((await get('/guide')).text.includes('tel:+213560346679'));
+});
+
+test('the privacy policy says how long documents are kept', async () => {
+  for (const p of ['/privacy', '/fr/privacy']) {
+    const r = await get(p);
+    assert.equal(r.status, 200);
+    assert.match(r.text, /90 (يوماً|jours)/);
+  }
+  assert.ok((await get('/guide')).text.includes('href="/privacy"'));
 });
 
 test('the admin signs in once per device', async () => {
@@ -283,6 +294,20 @@ test('the admin signs in once per device', async () => {
   const value = sessionCookie('p', 0).split(';')[0];
   assert.ok(hasSession(value, 'p', 1) && !hasSession(value, 'other', 1) && !hasSession(value, 'p', 31 * 864e5));
   assert.match((await post('/admin/logout', {}, { Cookie })).headers.get('set-cookie'), /Max-Age=0/);
+});
+
+test('a customer can be removed on request', async () => {
+  await db.add({ program: program.id, departure: '', hotel: 'x', room: 'quad', people: 1, total: 1, name: 'محذوف', phone: '0500000000', city: 'مدينة', passport: 'valid', notes: '', consent: 'yes', lang: 'ar' });
+  const reg = (await db.list()).find((r) => r.name === 'محذوف');
+  const record = { visa: 'land', visa_name: 'تأشيرة بلد', people: 1, travel_date: '', name: 'محذوف', phone: '0500000000', city: 'مدينة', notes: '', lang: 'ar' };
+  await db.addVisaRequest(record, [{ name: 'a.pdf', type: 'application/pdf', data: Buffer.from('%PDF-1') }]);
+  const ask = (await db.visaRequests()).find((r) => r.name === 'محذوف');
+  for (const [p, id] of [['/admin/delete', reg.id], ['/admin/visa-requests/delete', ask.id]]) {
+    assert.equal((await post(p, { id })).status, 401);
+    assert.equal((await post(p, { id }, auth)).status, 303);
+  }
+  assert.ok(![...(await db.list()), ...(await db.visaRequests())].some((r) => r.name === 'محذوف'));
+  assert.equal(await db.visaFile(ask.files[0].id), undefined);
 });
 
 test('visas can be edited, added, hidden and deleted', async () => {

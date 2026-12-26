@@ -1,4 +1,5 @@
 {
+  "android": { "package": "com.addechevoyages.app", "fingerprints": ["D8:94:11:01:27:9F:44:D1:40:62:A9:CD:9A:40:FC:59:A3:FA:D4:DE:3D:17:D9:6E:87:97:5E:6E:F1:1C:0B:66"] },
   "name": {
     "ar": "عداش للأسفار",
     "fr": "Addeche Voyages"

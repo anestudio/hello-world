@@ -136,3 +136,5 @@ td form,.manage form{margin:0}
 .tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:65px;color:var(--soft);font-size:13px;font-weight:400;text-decoration:none}.tabs a[aria-current]{color:var(--main);font-weight:600}
 .tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.legal{max-width:none}.legal>*{max-width:70ch}.legal h2{margin-top:32px;font-size:24px}
+.brand img{flex:none}@media(max-width:380px){.top{gap:10px}.top .brand{gap:6px;font-size:17px}}
