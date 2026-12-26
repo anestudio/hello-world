@@ -208,6 +208,43 @@ test('visa requests are checked, stored, emailed and managed', async () => {
   assert.equal((await post('/admin/visas/land/delete', {}, auth)).status, 409, 'has requests');
 });
 
+test('visa documents are private, checked and removable', async () => {
+  const ask = { people: '1', name: 'زبون بوثائق', phone: '0500000000', city: 'مدينة', consent: 'yes' };
+  const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(300_000, 7)]);
+  const send = (files, changes = {}) => {
+    const body = new FormData();
+    for (const [k, v] of Object.entries({ ...ask, ...changes })) body.append(k, v);
+    for (const [name, data] of files) body.append('files', new Blob([data]), name);
+    return fetch(`${base}/visas/land`, { method: 'POST', body, redirect: 'manual' });
+  };
+  const n = (await db.visaRequests()).length;
+  assert.equal((await send([['a.jpg', '<script>x</script>']])).status, 422, 'content decides the type');
+  assert.equal((await send(Array(9).fill(['a.jpg', jpg]))).status, 422);
+  assert.equal((await send([['a.jpg', Buffer.concat([jpg, Buffer.alloc(8 * 1024 * 1024)])]])).status, 422);
+  const again = await send([['a.jpg', jpg]], { phone: '1' });
+  assert.ok((await again.text()).includes('اختر الوثائق من جديد'));
+  assert.equal((await db.visaRequests()).length, n);
+  assert.equal((await send([])).status, 303, 'documents are optional');
+  assert.equal((await send([['<b>جواز</b>.jpg', jpg], ['b.pdf', '%PDF-1.4 x']])).status, 303);
+  const [row] = await db.visaRequests();
+  assert.equal(row.files.length, 2);
+  const at = `/admin/files/${row.files[0].id}`;
+  assert.equal((await get(at)).status, 401);
+  assert.equal((await get(`/fr${at}`)).status, 401);
+  const res = await fetch(base + at, { headers: auth });
+  assert.equal(res.headers.get('content-type'), 'image/jpeg');
+  assert.ok(Buffer.from(await res.arrayBuffer()).equals(jpg));
+  assert.ok(!(await get('/admin/visa-requests', auth)).text.includes('<b>جواز'));
+  await new Promise((r) => setTimeout(r, 50));
+  assert.ok(mails.at(-1).text.includes('الوثائق المرفقة: 2') && !mails.at(-1).attachments);
+  await db.deleteVisaFilesBefore(new Date(Date.now() - 1e6));
+  assert.equal((await get(at, auth)).status, 200, 'recent documents stay');
+  assert.equal((await post('/admin/visa-requests/delete-files', { id: row.id })).status, 401);
+  assert.equal((await post('/admin/visa-requests/delete-files', { id: row.id }, auth)).status, 303);
+  assert.equal((await get(at, auth)).status, 404);
+  assert.equal(await db.storedBytes(), 0);
+});
+
 test('visas can be edited, added, hidden and deleted', async () => {
   const find = async (name) => (await db.visas()).find((v) => v.name.ar === name);
   assert.equal((await post('/admin/visas/land', visaToForm(visa))).status, 401);

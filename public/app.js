@@ -25,6 +25,15 @@ if (form) {
   addEventListener('pageshow', update);
 }
 
+const files = document.getElementById('files');
+files?.addEventListener('change', () => {
+  const { max, each, total, many, size } = files.dataset;
+  const sizes = [...files.files].map((f) => f.size);
+  const tooBig = sizes.some((n) => n > each) || sizes.reduce((a, b) => a + b, 0) > total;
+  files.setCustomValidity(sizes.length > max ? many : tooBig ? size : '');
+  files.reportValidity();
+});
+
 for (const f of document.querySelectorAll('form[data-sending]')) {
   const button = f.querySelector('button');
   const label = button.textContent;

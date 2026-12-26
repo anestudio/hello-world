@@ -2,6 +2,7 @@ import nodemailer from 'nodemailer';
 import { createApp } from './lib/app.js';
 import { openDb } from './lib/db.js';
 import { createNotifier, mailAccount } from './lib/mail.js';
+import { KEEP_DAYS } from './lib/files.js';
 import { site } from './lib/site.js';
 
 // No top-level await here: some hosts load this file with require(), which refuses it.
@@ -11,6 +12,11 @@ if (!DB_NAME || !DB_USER) throw new Error('Set DB_NAME, DB_USER and DB_PASSWORD 
 const host = !DB_HOST || DB_HOST === 'localhost' ? '127.0.0.1' : DB_HOST;
 const db = openDb({ host, port: Number(DB_PORT) || 3306, database: DB_NAME, user: DB_USER, password: DB_PASSWORD }, site.programs, site.visas);
 db.programs().then((p) => console.log(`database ready, ${p.length} programs`), (e) => console.error('database not reachable:', e.message));
+
+const DAY = 24 * 60 * 60 * 1000;
+const removeOldFiles = () => db.deleteVisaFilesBefore(new Date(Date.now() - KEEP_DAYS * DAY)).then((n) => n && console.log(`${n} old documents deleted`), (e) => console.error('old documents not deleted:', e.message));
+removeOldFiles();
+setInterval(removeOldFiles, DAY);
 
 let notify;
 const mail = mailAccount(process.env);
