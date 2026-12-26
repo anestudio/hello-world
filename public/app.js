@@ -7,7 +7,13 @@ document.addEventListener('submit', (e) => {
 }, true);
 
 const admin = /^\/admin(\/|$)/.test(location.pathname);
-if (!admin) navigator.serviceWorker?.register('/sw.js').catch(() => {});
+if (document.querySelector('link[rel=manifest]')) {
+  if (!admin) navigator.serviceWorker?.register('/sw.js').catch(() => {});
+} else {
+  // The app is off: clear what an earlier visit left on the phone.
+  navigator.serviceWorker?.getRegistrations().then((all) => all.forEach((r) => r.unregister())).catch(() => {});
+  globalThis.caches?.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
+}
 
 const offline = document.getElementById('offline');
 const missed = new URLSearchParams(location.search).get('offline');

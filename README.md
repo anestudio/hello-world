@@ -53,6 +53,8 @@ DB_NAME=umrah DB_USER=umrah DB_PASSWORD='...' ADMIN_PASSWORD='كلمة-سر-قو
 
 ## التطبيق
 
+التطبيق مخفي حالياً من الموقع: `"app": false` في `content/site.json`. غيّرها إلى `true` يوم الإطلاق، أو شغّل `APP=on npm start` لتجربته محلياً.
+
 الموقع يُثبَّت كتطبيق على الهاتف (`lib/pwa.js` و`lib/service-worker.js`). يحفظ الهاتف دليل المعتمر فقط (`/guide`) ليفتح بدون إنترنت، ولا يحفظ صفحات الإدارة ولا الطلبات. لوحة الإدارة تطبيق ثانٍ يُثبَّت من `/admin`، والدخول إليها يبقى 30 يوماً في الجهاز (`lib/session.js`)؛ تغيير `ADMIN_PASSWORD` يُخرج كل الأجهزة. الأيقونات في `public/icons`.
 
 ### نسخة Google Play

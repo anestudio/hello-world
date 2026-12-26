@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node server.js",
     "dev": "ADMIN_PASSWORD=dev node --watch server.js",
-    "test": "node --test"
+    "test": "APP=on node --test"
   },
   "dependencies": {
     "mysql2": "^3.27.0",
