@@ -8,6 +8,7 @@ import { toForm } from '../lib/program.js';
 import { visaToForm } from '../lib/visa.js';
 import { createNotifier, mailAccount } from '../lib/mail.js';
 import { dateList } from '../lib/i18n.js';
+import { sessionCookie, hasSession } from '../lib/session.js';
 import { csvCell } from '../lib/registration.js';
 
 // Fixed data keeps these tests independent of the real programs and dates.
@@ -243,6 +244,45 @@ test('visa documents are private, checked and removable', async () => {
   assert.equal((await post('/admin/visa-requests/delete-files', { id: row.id }, auth)).status, 303);
   assert.equal((await get(at, auth)).status, 404);
   assert.equal(await db.storedBytes(), 0);
+});
+
+test('the app can be installed and keeps only its guide', async () => {
+  for (const p of ['/app.webmanifest', '/fr/app.webmanifest', '/admin.webmanifest']) {
+    const r = await fetch(base + p);
+    assert.match(r.headers.get('content-type'), /manifest\+json/);
+    const m = await r.json();
+    assert.ok(m.name && m.start_url.startsWith(m.scope));
+    for (const i of m.icons) assert.equal((await fetch(base + i.src)).headers.get('content-type'), 'image/png', i.src);
+  }
+  const sw = await get('/sw.js');
+  const files = JSON.parse(/const FILES = (\[.*\]);/.exec(sw.text)[1]);
+  assert.match(sw.text, /const CACHE = 'guide-[0-9a-f]{12}'/);
+  assert.ok(files.includes('/guide') && files.includes('/fr/guide') && !files.some((f) => f.includes('admin')));
+  for (const f of files) assert.equal((await get(f)).status, 200, f);
+  assert.ok((await get('/guide')).text.includes('tel:+213560346679'));
+});
+
+test('the admin signs in once per device', async () => {
+  const signIn = (password, to = '/admin/visas') => post('/admin/login', { password, to });
+  const refused = await signIn('wrong');
+  assert.equal(refused.status, 401);
+  assert.equal(refused.headers.get('set-cookie'), null);
+  const page = await fetch(`${base}/admin/visas`);
+  assert.equal(page.headers.get('www-authenticate'), null);
+  assert.ok((await page.text()).includes('name="to" value="/admin/visas"'));
+  const ok = await signIn('سر-secret');
+  assert.equal(ok.headers.get('location'), '/admin/visas');
+  const cookie = ok.headers.get('set-cookie');
+  assert.match(cookie, /HttpOnly; Secure; SameSite=Lax/);
+  const Cookie = cookie.split(';')[0];
+  assert.equal((await get('/admin', { Cookie })).status, 200);
+  assert.equal((await get('/admin', { Cookie: `${Cookie.slice(0, -2)}xx` })).status, 401);
+  assert.equal((await get('/admin', { Cookie: Cookie.replace(/=\d/, '=9') })).status, 401);
+  for (const to of ['https://example.com', '//example.com', '/admin/../x', '/visas']) assert.equal((await signIn('سر-secret', to)).headers.get('location'), '/admin', to);
+  assert.equal((await fetch(`${base}/admin/login`, { method: 'POST', body: new URLSearchParams({ password: 'سر-secret' }), headers: { Origin: 'https://example.com' }, redirect: 'manual' })).status, 403);
+  const value = sessionCookie('p', 0).split(';')[0];
+  assert.ok(hasSession(value, 'p', 1) && !hasSession(value, 'other', 1) && !hasSession(value, 'p', 31 * 864e5));
+  assert.match((await post('/admin/logout', {}, { Cookie })).headers.get('set-cookie'), /Max-Age=0/);
 });
 
 test('visas can be edited, added, hidden and deleted', async () => {

@@ -124,5 +124,15 @@ td form,.manage form{margin:0}
 @media(max-width:700px){.four{grid-template-columns:1fr 1fr}}
 @media(max-width:600px){.trio{grid-template-columns:minmax(0,1fr);gap:0}}
 @media(max-width:480px){.top{gap:12px}.top .brand{font-size:18px;gap:6px}.top .brand img{width:38px;height:38px}.top .btn{padding-inline:12px;font-size:14px}.lang{font-size:14px}}
-@media(max-width:700px){.top:has(.admin-nav){flex-wrap:wrap;gap:0 16px}.admin-nav{flex-wrap:wrap;gap:0 18px!important;width:100%}}
+@media(max-width:700px){.top:has(.admin-nav){flex-wrap:wrap;gap:0 16px}.admin-nav{order:1;flex-wrap:wrap;gap:0 18px!important;width:100%}}
+[hidden]{display:none!important}
+.install{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 56px;align-items:start}.install ol{list-style:decimal;padding-inline-start:22px;margin-bottom:16px}
+.lead+h2{margin-top:32px}.calls{display:flex;flex-wrap:wrap;gap:12px}
+.notice{max-width:none;margin:0;padding:12px max(5vw,16px);background:var(--gold);font-weight:500}.notice a{color:inherit}
+.login form{max-width:420px}.logout{margin:0}.logout button{min-height:44px;padding:0 4px;border:0;background:none;color:var(--main);font:500 15px "Readex Pro",Tahoma,sans-serif;text-decoration:underline;cursor:pointer}
+.tabs{display:none}
+@media(display-mode:standalone) and (max-width:900px){#install,.top nav:not(.admin-nav){display:none}body:has(.tabs){padding-bottom:calc(66px + env(safe-area-inset-bottom))}
+.tabs{position:fixed;inset:auto 0 0;z-index:6;display:flex;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabs a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;height:65px;color:var(--soft);font-size:13px;font-weight:400;text-decoration:none}.tabs a[aria-current]{color:var(--main);font-weight:600}
+.tabs svg{width:25px;height:25px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}

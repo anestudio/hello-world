@@ -1,3 +1,30 @@
+// First, so that no other handler marks a form as sending when it can not leave the phone.
+document.addEventListener('submit', (e) => {
+  if (navigator.onLine) return;
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  alert(document.body.dataset.offline);
+}, true);
+
+const admin = /^\/admin(\/|$)/.test(location.pathname);
+if (!admin) navigator.serviceWorker?.register('/sw.js').catch(() => {});
+
+const offline = document.getElementById('offline');
+const missed = new URLSearchParams(location.search).get('offline');
+if (offline && missed) {
+  const to = new URL(missed, location.origin);
+  if (to.origin === location.origin) offline.querySelector('a').href = to.href;
+  offline.hidden = false;
+}
+
+const installButton = document.querySelector('[data-install]');
+if (installButton) {
+  let offer;
+  document.querySelector(`[data-steps=${/iPhone|iPad/.test(navigator.userAgent) ? 'iphone' : 'android'}]`).open = true;
+  addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); offer = e; installButton.hidden = false; });
+  installButton.addEventListener('click', () => { offer.prompt(); installButton.hidden = true; });
+}
+
 const form = document.getElementById('register-form');
 if (form) {
   const total = document.getElementById('total');
