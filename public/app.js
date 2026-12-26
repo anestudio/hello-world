@@ -22,11 +22,15 @@ if (form) {
     total.replaceChildren(label, strong, `${eachLabel} `, money(each));
   };
   form.addEventListener('input', update);
-  const button = form.querySelector('button');
+  addEventListener('pageshow', update);
+}
+
+for (const f of document.querySelectorAll('form[data-sending]')) {
+  const button = f.querySelector('button');
   const label = button.textContent;
-  form.addEventListener('submit', () => { button.disabled = true; button.textContent = form.dataset.sending; });
-  addEventListener('pageshow', () => { button.disabled = false; button.textContent = label; update(); });
-  form.querySelector('[aria-invalid]')?.focus();
+  f.addEventListener('submit', () => { button.disabled = true; button.textContent = f.dataset.sending; });
+  addEventListener('pageshow', () => { button.disabled = false; button.textContent = label; });
+  f.querySelector('[aria-invalid]')?.focus();
 }
 
 for (const f of document.querySelectorAll('form[data-confirm]')) {

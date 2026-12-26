@@ -5,6 +5,7 @@ import mysql from 'mysql2/promise';
 import { openDb } from '../lib/db.js';
 import { site, availability } from '../lib/site.js';
 import { toForm } from '../lib/program.js';
+import { visaToForm } from '../lib/visa.js';
 import { createNotifier, mailAccount } from '../lib/mail.js';
 import { dateList } from '../lib/i18n.js';
 import { csvCell } from '../lib/registration.js';
@@ -16,6 +17,7 @@ const program = {
   route: { ar: 'مسار', fr: 'Trajet' }, madinah: { ar: '', fr: '' }, hotels: [hotel('فندق أ', { quint: 100000, double: 300000 }), hotel('فندق ب', { quad: 200000 }, 'breakfast')],
   included: { ar: ['تذكرة', 'تأشيرة'], fr: [] }, excluded: { ar: [], fr: [] }, itinerary: [{ title: { ar: 'سفر', fr: '' }, text: { ar: 'شرح', fr: '' } }],
 };
+const visa = { id: 'land', name: { ar: 'تأشيرة بلد', fr: 'Visa Pays' }, summary: { ar: 'وصف', fr: '' }, price: null, stay: { ar: '', fr: '' }, delay: { ar: 'يومان', fr: '' }, documents: { ar: ['جواز'], fr: [] }, note: { ar: '', fr: '' } };
 const { id: programId, ...programData } = program;
 const undated = { ...program, id: 'undated', dates: [], seats: null };
 // Each run works in databases of its own, created here and dropped at the end.
@@ -25,7 +27,7 @@ const root = await mysql.createConnection(login);
 const names = ['a', 'b'].map((s) => `umrah_test_${process.pid}_${Date.now()}_${s}`);
 for (const n of names) await root.query(`CREATE DATABASE ${n}`);
 const config = { ...login, database: names[0] };
-const db = openDb(config, [program, undated]);
+const db = openDb(config, [program, undated], [visa]);
 const mails = [];
 let mailDown = false;
 const transport = { sendMail: async (m) => { if (mailDown) throw new Error('down'); mails.push(m); } };
@@ -46,7 +48,7 @@ const auth = { Authorization: `Basic ${Buffer.from('admin:سر-secret').toString
 const get = async (path, headers = {}) => { const r = await fetch(base + path, { headers }); return { status: r.status, text: await r.text() }; };
 
 test('public pages respond in both languages', async () => {
-  for (const p of ['/', '/register', '/register?program=one', '/programs/one']) {
+  for (const p of ['/', '/register', '/register?program=one', '/programs/one', '/visas', '/visas/land']) {
     const [ar, fr] = [await get(p), await get(`/fr${p}`)];
     assert.equal(ar.status, 200, p);
     assert.equal(fr.status, 200, p);
@@ -60,11 +62,12 @@ test('public pages respond in both languages', async () => {
 });
 
 test('the real programs in site.json are well formed', async () => {
-  const real = openDb({ ...login, database: names[1] }, site.programs);
+  const real = openDb({ ...login, database: names[1] }, site.programs, site.visas);
   const app = createApp({ db: real, adminPassword: 'x' });
   await new Promise((r) => app.listen(0, r));
-  for (const { id } of site.programs) for (const l of ['', '/fr']) {
-    const r = await fetch(`http://localhost:${app.address().port}${l}/programs/${id}`);
+  const paths = [...site.programs.map((p) => `/programs/${p.id}`), ...site.visas.map((v) => `/visas/${v.id}`)];
+  for (const id of paths) for (const l of ['', '/fr']) {
+    const r = await fetch(`http://localhost:${app.address().port}${l}${id}`);
     assert.equal(r.status, 200);
     assert.ok(!/undefined|NaN|Infinity/.test(await r.text()), id);
   }
@@ -177,6 +180,50 @@ test('programs can be added, hidden, shown and deleted', async () => {
   assert.equal(await status(), 404);
   assert.equal((await post('/admin/programs/one/delete', {}, auth)).status, 409, 'has registrations');
   assert.equal((await get('/admin/programs/none', auth)).status, 404);
+});
+
+test('visa requests are checked, stored, emailed and managed', async () => {
+  const ask = { people: '٢', travel_date: '2999-01-05', name: 'زبون تجريبي', phone: '0500 00 00 00', city: 'مدينة', notes: '<script>x</script>', consent: 'yes' };
+  for (const bad of [{ people: '0' }, { phone: '1' }, { name: '' }, { city: '' }, { consent: '' }, { travel_date: '2999-02-31' }, { travel_date: '2000-01-01' }]) {
+    assert.equal((await post('/visas/land', { ...ask, ...bad })).status, 422, JSON.stringify(bad));
+  }
+  await post('/visas/land', { ...ask, website: 'spam' });
+  assert.equal((await post('/visas/land', ask, { Origin: 'https://evil.example' })).status, 403);
+  assert.equal((await db.visaRequests()).length, 0);
+  const sent = mails.length;
+  const res = await post('/fr/visas/land', ask);
+  const [row] = await db.visaRequests();
+  assert.equal(res.headers.get('location'), `/fr/thanks?ref=${row.ref}&visa=1`);
+  assert.deepEqual([row.people, row.phone, row.visa_name], [2, '0500000000', 'تأشيرة بلد']);
+  await new Promise((r) => setTimeout(r, 50));
+  assert.equal(mails.length, sent + 1);
+  assert.ok(mails.at(-1).text.includes(row.ref) && mails.at(-1).subject.includes('تأشيرة'));
+  for (const p of ['/admin/visas', '/admin/visa-requests', '/admin/visas/land']) {
+    assert.equal((await get(p)).status, 401, p);
+    assert.equal((await get(p, auth)).status, 200, p);
+  }
+  assert.ok(!(await get('/admin/visa-requests', auth)).text.includes('<script>x'));
+  assert.equal((await post('/admin/visa-requests/status', { id: row.id, status: 'confirmed' }, auth)).status, 303);
+  assert.equal((await db.visaRequests())[0].status, 'confirmed');
+  assert.equal((await post('/admin/visas/land/delete', {}, auth)).status, 409, 'has requests');
+});
+
+test('visas can be edited, added, hidden and deleted', async () => {
+  const find = async (name) => (await db.visas()).find((v) => v.name.ar === name);
+  assert.equal((await post('/admin/visas/land', visaToForm(visa))).status, 401);
+  assert.equal((await post('/admin/visas/land', visaToForm(visa), auth)).status, 303);
+  const { hidden, requests, ...same } = await find('تأشيرة بلد');
+  assert.deepEqual(same, visa);
+  for (const bad of [{ name_ar: '' }, { price: 'x' }, { price: '0' }]) assert.equal((await post('/admin/visas/land', { ...visaToForm(visa), ...bad }, auth)).status, 422);
+  assert.equal((await post('/admin/visas/new', { ...visaToForm(visa), name_ar: 'مضافة', price: '٩ 500' }, auth)).status, 303);
+  const { id, price } = await find('مضافة');
+  assert.equal(price, 9500);
+  assert.ok((await get(`/visas/${id}`)).text.includes('9,500'));
+  await post(`/admin/visas/${id}/hide`, {}, auth);
+  assert.equal((await get(`/visas/${id}`)).status, 404);
+  assert.ok(!(await get('/sitemap.xml')).text.includes(id));
+  assert.equal((await post(`/admin/visas/${id}/delete`, {}, auth)).status, 303);
+  assert.equal(await find('مضافة'), undefined);
 });
 
 test('availability, dates and CSV cells', () => {
