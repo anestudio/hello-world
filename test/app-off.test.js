@@ -5,7 +5,7 @@ process.env.APP = 'off';
 const { createApp } = await import('../lib/app.js');
 
 test('nothing of the app shows while it is off', async (t) => {
-  const db = { programs: async () => [], visas: async () => [], list: async () => [] };
+  const db = { programs: async () => [], visas: async () => [], list: async () => [], hotelPhotos: async () => new Map() };
   const server = createApp({ db, adminPassword: 'x' }).listen(0);
   t.after(() => { server.close(); server.closeAllConnections(); });
   await new Promise((r) => server.once('listening', r));
