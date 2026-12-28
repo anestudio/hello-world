@@ -335,6 +335,13 @@ test('hotel photos are added in the admin and shown to visitors', async () => {
   assert.equal((await get(`/photos/${second}`)).status, 404);
 });
 
+test('every public page links to the agency pages', async () => {
+  for (const p of ['/', '/fr', '/visas', '/hotels']) {
+    const { text } = await get(p);
+    for (const url of ['facebook.com/195278653926947', 'instagram.com/addeche_travel/', 'maps?cid=13981408632463715782']) assert.ok(text.includes(url), `${p} ${url}`);
+  }
+});
+
 test('a customer can be removed on request', async () => {
   await db.add({ program: program.id, departure: '', hotel: 'x', room: 'quad', people: 1, total: 1, name: 'محذوف', phone: '0500000000', city: 'مدينة', passport: 'valid', notes: '', consent: 'yes', lang: 'ar' });
   const reg = (await db.list()).find((r) => r.name === 'محذوف');

@@ -162,3 +162,4 @@ td form,.manage form{margin:0}
 .bookbar{position:sticky;bottom:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 16px;background:#fff;border-top:1px solid var(--line)}.bookbar p{margin:0;font-size:13px;line-height:1.5}.bookbar strong{display:block;font-size:18px;color:var(--main)}}
 @media(display-mode:standalone) and (max-width:760px){.bookbar{bottom:calc(65px + env(safe-area-inset-bottom))}}
 .hotel li small{display:block;text-align:end}.hotel li strong{line-height:1.35}.hotel>.shot.none{aspect-ratio:16/6}.hotel>.shot.none svg{width:26%}@media(max-width:760px){.offers .shot.none{aspect-ratio:16/6}.offers .shot.none svg{width:26%}}
+footer .social{display:flex;flex-wrap:wrap;gap:4px 20px}footer .social a{display:inline-flex;align-items:center;gap:8px;min-height:44px}.social svg{width:22px;height:22px;flex:none}
