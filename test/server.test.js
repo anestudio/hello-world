@@ -9,6 +9,7 @@ import { visaToForm } from '../lib/visa.js';
 import { createNotifier, mailAccount } from '../lib/mail.js';
 import { dateList } from '../lib/i18n.js';
 import { sessionCookie, hasSession } from '../lib/session.js';
+import { updates } from '../lib/updates.js';
 import { search } from '../lib/hotels.js';
 import { csvCell } from '../lib/registration.js';
 
@@ -372,6 +373,39 @@ test('visas can be edited, added, hidden and deleted', async () => {
   assert.ok(!(await get('/sitemap.xml')).text.includes(id));
   assert.equal((await post(`/admin/visas/${id}/delete`, {}, auth)).status, 303);
   assert.equal(await find('مضافة'), undefined);
+});
+
+test('registration closes at the chosen hour in Algeria', async () => {
+  const p = { ...undated, dates: ['2026-12-30'], closes: '2026-12-29T17:00' };
+  const at = (time) => availability(p, 0, '2026-12-29', Date.parse(time)).state;
+  assert.equal(at('2026-12-29T15:59:59Z'), 'open');
+  assert.equal(at('2026-12-29T16:00:00Z'), 'closed');
+  const { id, ...data } = (await db.programs()).find((x) => x.id === 'one');
+  await db.saveProgram('one', { ...data, closes: '2020-01-01T17:00' });
+  const r = await post('/register', valid);
+  assert.equal(r.status, 422);
+  assert.ok(!(await get('/find')).text.includes('/programs/one'));
+  assert.match((await get('/admin/programs/one', auth)).text, /type="datetime-local"[^>]*value="2020-01-01T17:00"|value="2020-01-01T17:00"[^>]*type="datetime-local"/);
+  await db.saveProgram('one', data);
+});
+
+test('stored programs are updated once and later edits are kept', async () => {
+  const name = `${names[0]}_u`;
+  await root.query(`CREATE DATABASE ${name}`);
+  const anjum = { ...hotel('فندق أنجم', { quad: 1 }), place: { ar: 'شارع', fr: 'Rue X' } };
+  const open = () => openDb({ ...login, database: name }, [{ ...undated, id: 'december', dates: ['2026-12-30'], hotels: [anjum, hotel('آخر', { quad: 1 })] }], [], updates);
+  try {
+    let d = open();
+    const [p] = await d.programs();
+    assert.equal(p.closes, '2026-12-29T17:00');
+    assert.deepEqual(p.hotels.map((h) => h.place), [{ ar: '250 متر، شارع', fr: '250 m, rue X' }, { ar: 'مكان', fr: '' }]);
+    const { id, hidden, registrations, confirmed, ...data } = p;
+    await d.saveProgram(id, { ...data, closes: '' });
+    await d.close();
+    d = open();
+    assert.equal((await d.programs())[0].closes, '');
+    await d.close();
+  } finally { await root.query(`DROP DATABASE ${name}`); }
 });
 
 test('availability, dates and CSV cells', () => {

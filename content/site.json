@@ -45,6 +45,7 @@
       "dates": [
         "2026-12-30"
       ],
+      "closes": "2026-12-29T17:00",
       "days": null,
       "seats": null,
       "direct": true,
@@ -659,8 +660,8 @@
             "fr": "Anjum"
           },
           "place": {
-            "ar": "شارع جبل الكعبة، مقابل التوسعة",
-            "fr": "Rue Jabal Al Kaaba, face à l'extension"
+            "ar": "250 متر، شارع جبل الكعبة، مقابل التوسعة",
+            "fr": "250 m, rue Jabal Al Kaaba, face à l'extension"
           },
           "meals": "iftar_or_suhoor",
           "prices": {
@@ -879,8 +880,8 @@
             "fr": "Anjum"
           },
           "place": {
-            "ar": "شارع جبل الكعبة، مقابل التوسعة",
-            "fr": "Rue Jabal Al Kaaba, face à l'extension"
+            "ar": "250 متر، شارع جبل الكعبة، مقابل التوسعة",
+            "fr": "250 m, rue Jabal Al Kaaba, face à l'extension"
           },
           "meals": "iftar_or_suhoor",
           "prices": {
@@ -1096,8 +1097,8 @@
             "fr": "Anjum"
           },
           "place": {
-            "ar": "شارع جبل الكعبة، مقابل التوسعة",
-            "fr": "Rue Jabal Al Kaaba, face à l'extension"
+            "ar": "250 متر، شارع جبل الكعبة، مقابل التوسعة",
+            "fr": "250 m, rue Jabal Al Kaaba, face à l'extension"
           },
           "meals": "iftar_or_suhoor",
           "prices": {
