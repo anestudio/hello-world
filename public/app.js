@@ -34,81 +34,28 @@ if (installButton) {
 const form = document.getElementById('register-form');
 if (form) {
   const total = document.getElementById('total');
-  const { currency, locale, label, each: eachLabel, title } = total.dataset;
-  const el = (tag, ...content) => { const e = document.createElement(tag); e.append(...content); return e; };
-  const money = (v) => el('bdi', `${v.toLocaleString(locale)} ${currency}`);
-  const chosen = (name) => form.querySelector(`[name=${name}]:checked`);
+  const { hotel, room, people } = form.elements;
   const update = () => {
-    const hotel = chosen('hotel');
-    const prices = JSON.parse(hotel?.dataset.prices ?? '{}');
-    for (const r of form.querySelectorAll('[name=room]')) {
-      r.disabled = !!hotel && !prices[r.value];
-      if (r.disabled) r.checked = false;
-      r.parentElement.querySelector('[data-price]').replaceChildren(prices[r.value] ? money(prices[r.value]) : '');
-    }
-    const room = chosen('room');
-    const each = prices[room?.value];
-    const n = Number(form.elements.people.value);
-    total.hidden = !hotel;
-    if (!hotel) return;
-    const lines = [el('p', title), el('b', hotel.dataset.name)];
-    if (each) lines.push(el('p', room.dataset.name));
-    if (each && Number.isInteger(n) && n > 0) lines.push(el('p', label), el('strong', money(each * n)), el('p', `${eachLabel} `, money(each)));
-    total.replaceChildren(...lines);
+    const chosen = hotel.selectedOptions[0]?.dataset.prices;
+    const prices = JSON.parse(chosen ?? '{}');
+    for (const o of room.options) o.disabled = !!(chosen && o.value && !prices[o.value]);
+    if (room.selectedOptions[0]?.disabled) room.value = '';
+    const each = prices[room.value];
+    const n = Number(people.value);
+    total.hidden = !(each && Number.isInteger(n) && n > 0);
+    if (total.hidden) return;
+    const { currency, locale, label, each: eachLabel } = total.dataset;
+    const money = (v) => {
+      const b = document.createElement('bdi');
+      b.textContent = `${v.toLocaleString(locale)} ${currency}`;
+      return b;
+    };
+    const strong = document.createElement('strong');
+    strong.append(money(each * n));
+    total.replaceChildren(label, strong, `${eachLabel} `, money(each));
   };
   form.addEventListener('input', update);
   addEventListener('pageshow', update);
-
-  const steps = [...form.querySelectorAll('[data-step]')];
-  const marks = [...form.querySelectorAll('.steps li')];
-  const [back, next, send] = ['back', 'next', 'send'].map((k) => form.querySelector(`[data-${k}]`));
-  const filled = (s) => [...s.elements].every((e) => e.checkValidity());
-  let at = 0;
-  const show = (i, move = true) => {
-    at = i;
-    steps.forEach((s, k) => { s.hidden = k !== i; });
-    marks.forEach((m, k) => { if (k === i) m.setAttribute('aria-current', 'step'); else m.removeAttribute('aria-current'); });
-    back.hidden = i === 0;
-    next.hidden = i === steps.length - 1;
-    send.hidden = !next.hidden;
-    if (move) form.scrollIntoView({ block: 'start' });
-  };
-  const forward = () => {
-    const wrong = [...steps[at].elements].find((e) => !e.checkValidity());
-    if (wrong) wrong.reportValidity(); else show(at + 1);
-  };
-  next.addEventListener('click', forward);
-  back.addEventListener('click', () => show(at - 1));
-  // Enter in a field presses the send button even while it is hidden.
-  send.addEventListener('click', (e) => { if (at < steps.length - 1) { e.preventDefault(); forward(); } });
-  form.querySelector('.steps').hidden = false;
-  update();
-  const wrong = steps.findIndex((s) => s.querySelector('[aria-invalid]'));
-  show(wrong >= 0 ? wrong : filled(steps[0]) ? 1 : 0, false);
-}
-
-// Phone photos are far larger than a page needs, so they are shrunk before they are sent.
-for (const f of document.querySelectorAll('form[data-photos]')) {
-  f.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const input = f.elements.files;
-    f.querySelector('button').disabled = true;
-    try {
-      const small = new DataTransfer();
-      for (const file of input.files) {
-        const image = await createImageBitmap(file);
-        const scale = Math.min(1, 1280 / Math.max(image.width, image.height));
-        const canvas = document.createElement('canvas');
-        canvas.width = Math.round(image.width * scale);
-        canvas.height = Math.round(image.height * scale);
-        canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
-        const blob = await new Promise((r) => { canvas.toBlob(r, 'image/jpeg', 0.82); });
-        small.items.add(new File([blob], 'photo.jpg', { type: 'image/jpeg' }));
-      }
-      input.files = small.files;
-    } catch { /* the server checks the original and says what is wrong */ }
-    f.submit();
-  });
 }
 
 const files = document.getElementById('files');
@@ -121,7 +68,7 @@ files?.addEventListener('change', () => {
 });
 
 for (const f of document.querySelectorAll('form[data-sending]')) {
-  const button = f.querySelector('button:not([type=button])');
+  const button = f.querySelector('button');
   const label = button.textContent;
   f.addEventListener('submit', () => { button.disabled = true; button.textContent = f.dataset.sending; });
   addEventListener('pageshow', () => { button.disabled = false; button.textContent = label; });

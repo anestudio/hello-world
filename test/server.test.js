@@ -10,7 +10,6 @@ import { createNotifier, mailAccount } from '../lib/mail.js';
 import { dateList } from '../lib/i18n.js';
 import { sessionCookie, hasSession } from '../lib/session.js';
 import { updates } from '../lib/updates.js';
-import { search } from '../lib/hotels.js';
 import { csvCell } from '../lib/registration.js';
 
 // Fixed data keeps these tests independent of the real programs and dates.
@@ -51,7 +50,7 @@ const auth = { Authorization: `Basic ${Buffer.from('admin:سر-secret').toString
 const get = async (path, headers = {}) => { const r = await fetch(base + path, { headers }); return { status: r.status, text: await r.text() }; };
 
 test('public pages respond in both languages', async () => {
-  for (const p of ['/', '/register', '/register?program=one', '/programs/one', '/visas', '/visas/land', '/hotels', '/find']) {
+  for (const p of ['/', '/register', '/register?program=one', '/programs/one', '/visas', '/visas/land']) {
     const [ar, fr] = [await get(p), await get(`/fr${p}`)];
     assert.equal(ar.status, 200, p);
     assert.equal(fr.status, 200, p);
@@ -298,46 +297,8 @@ test('the admin signs in once per device', async () => {
   assert.match((await post('/admin/logout', {}, { Cookie })).headers.get('set-cookie'), /Max-Age=0/);
 });
 
-test('hotels are searched by price, room, month and distance', () => {
-  const h = (name, place, prices) => ({ ...hotel(name, prices), place: { ar: place, fr: '' } });
-  const open = [{ program: { id: 'a', hotels: [h('قريب', '250 متر، شارع', { quad: 400, double: 900 }), h('بعيد', '1.200 متر', { quint: 200, quad: 300 })] }, dates: ['2999-01-05'] },
-    { program: { id: 'b', hotels: [h('بلا مسافة', 'شارع', { quad: 350 })] }, dates: ['2999-02-05'] }];
-  const names = (qs) => search(open, new URLSearchParams(qs)).offers.map((o) => `${o.hotel.name.ar} ${o.price}`);
-  assert.deepEqual(names(''), ['بعيد 200', 'بلا مسافة 350', 'قريب 400']);
-  assert.deepEqual(names('sort=near'), ['قريب 400', 'بعيد 200', 'بلا مسافة 350']);
-  assert.deepEqual(names('room=quad&max=٣٥٠'), ['بعيد 300', 'بلا مسافة 350']);
-  assert.deepEqual(names('distance=500'), ['قريب 400']);
-  assert.deepEqual(names('month=2999-02'), ['بلا مسافة 350']);
-  assert.equal(names('month=<b>&room=x&people=-4&sort=zz').length, 3, 'unknown values are ignored');
-});
-
-test('hotel photos are added in the admin and shown to visitors', async () => {
-  const png = Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]), Buffer.alloc(2000, 5)]);
-  const send = (name, files, headers = auth) => {
-    const body = new FormData();
-    body.append('hotel', name);
-    for (const f of files) body.append('files', new Blob([f]), 'x.png');
-    return fetch(`${base}/admin/hotels/photos`, { method: 'POST', body, redirect: 'manual', headers });
-  };
-  assert.equal((await send('فندق أ', [png], {})).status, 401);
-  assert.equal((await send('مجهول', [png])).status, 400);
-  assert.match((await send('فندق أ', ['%PDF-1.4'])).headers.get('location'), /problem=type/);
-  assert.match((await send('فندق أ', [Buffer.concat([png, Buffer.alloc(2 * 1024 * 1024)])])).headers.get('location'), /problem=size/);
-  assert.equal((await db.hotelPhotos()).size, 0);
-  assert.equal((await send('فندق أ', [png, png])).headers.get('location'), '/admin/hotels');
-  assert.match((await send('فندق أ', Array(7).fill(png))).headers.get('location'), /problem=many/);
-  const [first, second] = (await db.hotelPhotos()).get('فندق أ');
-  const r = await fetch(`${base}/photos/${first}`);
-  assert.equal(r.headers.get('content-type'), 'image/png');
-  assert.ok(Buffer.from(await r.arrayBuffer()).equals(png));
-  for (const p of ['/', '/programs/one', '/hotels', '/find', '/register?program=one']) assert.ok((await get(p)).text.includes(`/photos/${first}`), p);
-  assert.equal((await post('/admin/hotels/delete-photo', { id: second })).status, 401);
-  assert.equal((await post('/admin/hotels/delete-photo', { id: second }, auth)).status, 303);
-  assert.equal((await get(`/photos/${second}`)).status, 404);
-});
-
 test('every public page links to the agency pages', async () => {
-  for (const p of ['/', '/fr', '/visas', '/hotels']) {
+  for (const p of ['/', '/fr', '/visas']) {
     const { text } = await get(p);
     for (const url of ['facebook.com/195278653926947', 'instagram.com/addeche_travel/', 'maps?cid=13981408632463715782']) assert.ok(text.includes(url), `${p} ${url}`);
   }
@@ -384,7 +345,7 @@ test('registration closes at the chosen hour in Algeria', async () => {
   await db.saveProgram('one', { ...data, closes: '2020-01-01T17:00' });
   const r = await post('/register', valid);
   assert.equal(r.status, 422);
-  assert.ok(!(await get('/find')).text.includes('/programs/one'));
+  assert.ok(!(await get('/')).text.includes('/register?program=one'));
   assert.match((await get('/admin/programs/one', auth)).text, /type="datetime-local"[^>]*value="2020-01-01T17:00"|value="2020-01-01T17:00"[^>]*type="datetime-local"/);
   await db.saveProgram('one', data);
 });
