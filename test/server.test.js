@@ -389,6 +389,32 @@ test('a program added later reaches a database already in use, once', async () =
   } finally { await root.query(`DROP DATABASE ${name}`); }
 });
 
+test('search engines and AI assistants get structured, current information', async () => {
+  const graph = (text) => JSON.parse(/<script type="application\/ld\+json">(.*?)<\/script>/s.exec(text)[1])['@graph'];
+  const { text } = await get('/programs/one');
+  const [agency, trip] = graph(text);
+  assert.equal(agency['@type'], 'TravelAgency');
+  const now = (await db.programs()).find((x) => x.id === 'one');
+  const all = now.hotels.flatMap((h) => Object.values(h.prices));
+  const low = Math.min(...all);
+  assert.deepEqual([trip.offers.lowPrice, trip.offers.highPrice, trip.subTrip.length], [low, Math.max(...all), now.dates.length]);
+  assert.ok(text.includes(`<title>${now.name.ar.replaceAll('<', '&lt;').replaceAll('>', '&gt;')} من الجزائر، ابتداءً من ${low.toLocaleString('en-US')} دج`));
+  assert.match(text, /property="og:image" content="https:\/\/[^"]+\/share\.jpg"/);
+  assert.equal((await fetch(`${base}/share.jpg`)).headers.get('content-type'), 'image/jpeg');
+  assert.ok(graph((await get('/fr')).text).some((x) => x['@type'] === 'FAQPage'));
+  assert.equal(graph((await get('/visas/land')).text)[1]['@type'], 'Service');
+  assert.ok(!(await get('/register?program=one&x=')).text.includes('undefined'));
+  const llms = (await get('/llms.txt')).text;
+  assert.ok(llms.includes('/fr/programs/one') && llms.includes(`dès ${low} DZD`) && !/undefined|NaN/.test(llms));
+  const { id, ...data } = (await db.programs()).find((x) => x.id === 'one');
+  await db.saveProgram('one', { ...data, closes: '2020-01-01T17:00', summary: { ar: '</script><b>', fr: '' } });
+  const closed = graph((await get('/programs/one')).text)[1];
+  assert.equal(closed.offers, undefined);
+  assert.equal(closed.description, '</script><b>');
+  assert.ok(!(await get('/llms.txt')).text.includes('/programs/one)'));
+  await db.saveProgram('one', data);
+});
+
 test('availability, dates and CSV cells', () => {
   assert.deepEqual(availability(program, 0, '2999-02-09').dates, ['2999-02-10']);
   assert.equal(availability(program, 0, '2999-02-10').state, 'closed');
