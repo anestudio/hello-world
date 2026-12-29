@@ -370,6 +370,13 @@ test('stored programs are updated once and later edits are kept', async () => {
   } finally { await root.query(`DROP DATABASE ${name}`); }
 });
 
+test('the January trips say Shaaban, and a name the agency changed is kept', () => {
+  const { change } = updates.find((u) => u.step === 'january-shaaban');
+  const p = { id: 'january', name: { ar: 'عمرة 13 جانفي', fr: 'Mon nom' }, summary: { ar: 'رحلة مباشرة يوم 13 جانفي: 3 ليالٍ', fr: '' } };
+  change(p);
+  assert.deepEqual([p.name, p.summary], [{ ar: 'عمرة شعبان 13 جانفي', fr: 'Mon nom' }, { ar: 'رحلة مباشرة في شعبان، يوم 13 جانفي: 3 ليالٍ', fr: '' }]);
+});
+
 test('a program added later reaches a database already in use, once', async () => {
   const name = `${names[0]}_n`;
   await root.query(`CREATE DATABASE ${name}`);
