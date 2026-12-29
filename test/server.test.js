@@ -369,6 +369,26 @@ test('stored programs are updated once and later edits are kept', async () => {
   } finally { await root.query(`DROP DATABASE ${name}`); }
 });
 
+test('a program added later reaches a database already in use, once', async () => {
+  const name = `${names[0]}_n`;
+  await root.query(`CREATE DATABASE ${name}`);
+  const open = (seed, steps) => openDb({ ...login, database: name }, seed, [], steps);
+  const steps = [{ step: 'add-new', add: 'new' }];
+  const seed = [undated, { ...undated, id: 'new' }];
+  try {
+    let d = open([undated], []);
+    assert.equal((await d.programs()).length, 1);
+    await d.close();
+    d = open(seed, steps);
+    assert.deepEqual((await d.programs()).map((p) => p.id), ['undated', 'new']);
+    await d.deleteProgram('new');
+    await d.close();
+    d = open(seed, steps);
+    assert.equal((await d.programs()).length, 1, 'a deleted program stays deleted');
+    await d.close();
+  } finally { await root.query(`DROP DATABASE ${name}`); }
+});
+
 test('availability, dates and CSV cells', () => {
   assert.deepEqual(availability(program, 0, '2999-02-09').dates, ['2999-02-10']);
   assert.equal(availability(program, 0, '2999-02-10').state, 'closed');
