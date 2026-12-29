@@ -7,6 +7,7 @@ import { site, availability } from '../lib/site.js';
 import { toForm } from '../lib/program.js';
 import { visaToForm } from '../lib/visa.js';
 import { createNotifier, mailAccount } from '../lib/mail.js';
+import { announceChanges, createAnnouncer, KEY } from '../lib/indexnow.js';
 import { dateList } from '../lib/i18n.js';
 import { sessionCookie, hasSession } from '../lib/session.js';
 import { updates } from '../lib/updates.js';
@@ -413,6 +414,37 @@ test('search engines and AI assistants get structured, current information', asy
   assert.equal(closed.description, '</script><b>');
   assert.ok(!(await get('/llms.txt')).text.includes('/programs/one)'));
   await db.saveProgram('one', data);
+});
+
+test('IndexNow hears about changed pages once, and only from the real domain', async () => {
+  const sent = [];
+  let status = 500;
+  const send = async (_, { body }) => { sent.push(JSON.parse(body)); return new Response('', { status }); };
+  await assert.rejects(announceChanges(db, send), /HTTP 500/);
+  status = 202;
+  const all = await announceChanges(db, send);
+  assert.deepEqual(sent[1], sent[0]); // the refused message is sent again whole
+  const map = (await get('/sitemap.xml')).text;
+  assert.equal(all, map.split('<loc>').length - 1);
+  assert.ok(sent[1].urlList.every((u) => map.includes(`<loc>${u}</loc>`)));
+  assert.equal((await get(new URL(sent[1].keyLocation).pathname)).text, KEY);
+  assert.equal(await announceChanges(db, send), 0);
+
+  const { id, hidden, registrations, confirmed, ...data } = (await db.programs()).find((x) => x.id === 'one');
+  await db.saveProgram('one', { ...data, closes: '2020-01-01T17:00' });
+  await announceChanges(db, send);
+  assert.deepEqual(sent.at(-1).urlList.map((u) => new URL(u).pathname).sort(), ['/', '/fr/', '/fr/programs/one', '/programs/one']);
+  await db.saveProgram('one', data);
+
+  const count = sent.length;
+  const visited = createAnnouncer(db, { delay: 1, send });
+  visited('x.hostingersite.com');
+  await new Promise((r) => setTimeout(r, 100));
+  assert.equal(sent.length, count);
+  visited(new URL(site.url).host);
+  for (let i = 0; i < 100 && sent.length === count; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(sent.length, count + 1);
+  await new Promise((r) => setTimeout(r, 100));
 });
 
 test('availability, dates and CSV cells', () => {

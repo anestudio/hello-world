@@ -3,6 +3,7 @@ import { createApp } from './lib/app.js';
 import { openDb } from './lib/db.js';
 import { createNotifier, mailAccount } from './lib/mail.js';
 import { KEEP_DAYS } from './lib/files.js';
+import { createAnnouncer } from './lib/indexnow.js';
 import { updates } from './lib/updates.js';
 import { site } from './lib/site.js';
 
@@ -31,4 +32,4 @@ if (mail) {
 if (!ADMIN_PASSWORD) console.log('ADMIN_PASSWORD is not set: /admin is disabled');
 
 const port = Number(PORT) || 3000;
-createApp({ db, adminPassword: ADMIN_PASSWORD, notify }).listen(port, () => console.log(`http://localhost:${port}`));
+createApp({ db, adminPassword: ADMIN_PASSWORD, notify, visited: createAnnouncer(db) }).listen(port, () => console.log(`http://localhost:${port}`));
