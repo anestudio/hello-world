@@ -431,6 +431,15 @@ test('pages ask for the current style and script by version', async () => {
   }
 });
 
+test('the home page lists the flights by date, undated trips last', async () => {
+  for (const [path, first, last] of [['/', '9 فيفري 2999', 'اتصل بنا لمعرفة التاريخ'], ['/fr/', '9 février 2999', 'Contactez-nous pour la date']]) {
+    const table = /<table class="flights">.*?<\/table>/s.exec((await get(path)).text)[0];
+    const days = [...table.matchAll(/<th scope="row">(.*?)<\/th>/g)].map((m) => m[1]);
+    assert.ok(days.length >= 3 && days[0].includes(first), days.join('|'));
+    assert.equal(days.at(-1), last);
+  }
+});
+
 test('the home page shows the agency on a map, and only Google may be framed', async () => {
   const r = await fetch(base);
   const text = await r.text();

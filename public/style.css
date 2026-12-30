@@ -109,6 +109,8 @@ form>.btn{width:100%}
 .counts{display:flex;flex-wrap:wrap;gap:12px 36px;margin-block:12px 28px}.counts b{font-size:28px;color:var(--main)}
 .scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:1080px;font-size:15px;line-height:1.7}
 th{text-align:start;font-weight:500;background:var(--pale)}th,td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+.flights{min-width:0;width:100%;border-collapse:collapse;background:#fff;font-size:16px;line-height:1.6}.flights th,.flights td{padding:14px 18px;text-align:start;border-bottom:1px solid var(--line);vertical-align:middle}.flights th{background:none}.flights thead th{background:var(--main);color:#fff;font-weight:500}.flights tbody th{font-weight:500;color:var(--main)}.flights tbody th::first-letter{text-transform:uppercase}.flights td a{font-weight:500}.flights b{white-space:nowrap}
+@media(max-width:800px){.flights{font-size:14px}.flights th,.flights td{padding:11px 8px}.flights :is(th,td):nth-child(3),.flights :is(th,td):nth-child(4){display:none}}
 .notes{max-width:220px;overflow-wrap:anywhere}td form{display:flex;gap:8px}td select{min-width:120px;min-height:44px}
 td form,.manage form{margin:0}
 .ok{background:var(--pale);border-radius:8px;padding:12px 16px;font-weight:500;max-width:none}
