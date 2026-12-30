@@ -423,6 +423,14 @@ test('search engines and AI assistants get structured, current information', asy
   await db.saveProgram('one', data);
 });
 
+test('pages ask for the current style and script by version', async () => {
+  const { text } = await get('/');
+  for (const f of ['style.css', 'app.js']) {
+    const [, path] = new RegExp(`"(/${f.replace('.', '\\.')}\\?v=[0-9a-f]{10})"`).exec(text);
+    assert.equal((await fetch(base + path)).status, 200);
+  }
+});
+
 test('the footer lists every WhatsApp number', async () => {
   const { text } = await get('/');
   for (const n of ['213560346679', '213554567819', '213661317481']) assert.ok(text.includes(`https://wa.me/${n}?`), n);
