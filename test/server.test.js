@@ -431,6 +431,15 @@ test('pages ask for the current style and script by version', async () => {
   }
 });
 
+test('the home page shows the agency on a map, and only Google may be framed', async () => {
+  const r = await fetch(base);
+  const text = await r.text();
+  const src = /<iframe src="([^"]+)"/.exec(text)[1].replaceAll('&amp;', '&');
+  assert.match(r.headers.get('content-security-policy'), new RegExp(`frame-src [^;]*${new URL(src).origin}`));
+  assert.ok(site.social.google.endsWith(new URL(src).searchParams.get('cid')));
+  assert.ok(text.includes(`destination_place_id=${site.map.placeId}`));
+});
+
 test('the footer lists every WhatsApp number', async () => {
   const { text } = await get('/');
   for (const n of ['213560346679', '213554567819', '213661317481']) assert.ok(text.includes(`https://wa.me/${n}?`), n);

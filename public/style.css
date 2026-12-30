@@ -139,3 +139,5 @@ td form,.manage form{margin:0}
 .legal{max-width:none}.legal>*{max-width:70ch}.legal h2{margin-top:32px;font-size:24px}
 .brand img{flex:none}@media(max-width:380px){.top{gap:10px}.top .brand{gap:6px;font-size:17px}}
 footer .social{display:flex;flex-wrap:wrap;gap:6px 20px}footer .social a{display:inline-flex;align-items:center;gap:8px;min-height:44px}.social svg{width:40px;height:40px;flex:none}
+.place{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:36px;align-items:center}.place p{margin:0 0 10px}.place .btn{margin-top:10px}.place iframe{width:100%;height:380px;border:0;border-radius:14px;background:var(--line)}
+@media(max-width:800px){.place{grid-template-columns:minmax(0,1fr);gap:22px}.place iframe{height:320px}}
