@@ -1,0 +1,18 @@
+{
+  "name": "umrah-agency",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "ADMIN_PASSWORD=dev node --watch server.js",
+    "test": "APP=on node --test"
+  },
+  "dependencies": {
+    "mysql2": "^3.27.0",
+    "nodemailer": "^11.4.1"
+  }
+}
