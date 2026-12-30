@@ -423,6 +423,11 @@ test('search engines and AI assistants get structured, current information', asy
   await db.saveProgram('one', data);
 });
 
+test('the footer lists every WhatsApp number', async () => {
+  const { text } = await get('/');
+  for (const n of ['213560346679', '213554567819', '213661317481']) assert.ok(text.includes(`https://wa.me/${n}?`), n);
+});
+
 test('IndexNow hears about changed pages once, and only from the real domain', async () => {
   const sent = [];
   let status = 500;

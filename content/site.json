@@ -22,10 +22,11 @@
     "0661 47 03 38",
     "0661 31 74 81"
   ],
-  "whatsapp": {
-    "display": "0560 34 66 79",
-    "number": "213560346679"
-  },
+  "whatsapp": [
+    "0560 34 66 79",
+    "0554 56 78 19",
+    "0661 31 74 81"
+  ],
   "email": "addechetravel@hotmail.com",
   "social": {
     "facebook": "https://www.facebook.com/195278653926947",
