@@ -512,3 +512,42 @@ test('the email account comes from Gmail settings or an SMTP address', () => {
   assert.deepEqual(mailAccount({ SMTP_URL: 'smtps://x', MAIL_FROM: 'a@b.c' }), { from: 'a@b.c', smtp: 'smtps://x' });
   assert.equal(mailAccount({ GMAIL_USER: 'agency@gmail.com' }), null);
 });
+
+test('visits are counted by source and step, and only the server counts requests', async () => {
+  const before = (await db.visitsSince('2000-01-01')).facebook ?? {};
+  for (const step of ['visit', 'visit', 'sent', 'bogus']) assert.equal((await post('/count', { step, source: 'facebook' })).status, 204);
+  await post('/count', { step: 'visit', source: '<script>' });
+  assert.equal((await post('/count', { step: 'visit' }, { Origin: 'https://evil.example' })).status, 403);
+  assert.equal((await post('/register', { ...valid, program: 'undated', departure: '', source: 'facebook' })).status, 303);
+  const { facebook, ...others } = await db.visitsSince('2000-01-01');
+  assert.deepEqual([facebook.visit, facebook.sent], [(before.visit ?? 0) + 2, (before.sent ?? 0) + 1]);
+  assert.ok(Object.keys(others).every((s) => s === 'direct'));
+  assert.equal((await get('/admin/stats')).status, 401);
+  const { text } = await get('/admin/stats?days=x', auth);
+  assert.ok(text.includes('فيسبوك') && text.includes('?utm_source=tiktok'));
+  assert.deepEqual(await db.visitsSince('2999-01-01'), {});
+});
+
+test('a program without a date asks for interest, a dated one shows its closing time', async () => {
+  const undatedPage = (await get('/programs/undated')).text;
+  assert.ok(undatedPage.includes('سجّل اهتمامك') && undatedPage.includes('قيد التأكيد'));
+  const res = await post('/register', { ...valid, program: 'undated', departure: '' });
+  const thanks = (await get(res.headers.get('location'))).text;
+  assert.ok(thanks.includes('فور تأكيد موعد الطيران') && !thanks.includes('خلال ساعة'));
+  const { id, ...data } = (await db.programs()).find((x) => x.id === 'one');
+  await db.saveProgram('one', { ...data, closes: '2999-02-08T17:00' });
+  const dated = (await get('/programs/one')).text;
+  assert.ok(dated.includes('آخر أجل للتسجيل') && dated.includes('17:00') && !dated.includes('سجّل اهتمامك'));
+  await db.saveProgram('one', data);
+});
+
+test('photos, reviews and terms show only once the agency adds them', async () => {
+  const shown = async () => [/id="photos"/.test((await get('/')).text), /id="reviews"/.test((await get('/')).text), /id="terms"/.test((await get('/programs/one')).text)];
+  const { photos, reviews, terms } = site;
+  Object.assign(site, { photos: [], reviews: [], terms: { ar: [], fr: [] } });
+  assert.deepEqual(await shown(), [false, false, false]);
+  Object.assign(site, { photos: [{ file: 'a.jpg', alt: { ar: 'صورة', fr: '' } }], reviews: [{ text: '<i>نص</i>', name: 'اسم', from: 'google' }], terms: { ar: ['شرط'], fr: [] } });
+  assert.deepEqual(await shown(), [true, true, true]);
+  assert.ok(!(await get('/')).text.includes('<i>نص'));
+  Object.assign(site, { photos, reviews, terms });
+});

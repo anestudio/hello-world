@@ -15,6 +15,33 @@ if (document.querySelector('link[rel=manifest]')) {
   globalThis.caches?.keys().then((keys) => keys.forEach((k) => caches.delete(k))).catch(() => {});
 }
 
+// Counts each step once per visit, with where the visit came from. Nothing identifies the visitor; see lib/stats.js.
+if (!admin) {
+  const KNOWN = { facebook: /^(facebook|fb|meta)$|(^|\.)(facebook\.com|fb\.me)$/, instagram: /^(instagram|ig)$|(^|\.)instagram\.com$/, tiktok: /^tiktok$|(^|\.)tiktok\.com$/, google: /^google$|(^|\.)google\.[a-z.]+$/, ouedkniss: /^ouedkniss$|(^|\.)ouedkniss\.com$/, whatsapp: /^whatsapp$|(^|\.)(whatsapp\.com|wa\.me)$/ };
+  const named = (s) => Object.keys(KNOWN).find((k) => KNOWN[k].test(s));
+  const arrival = () => {
+    const utm = new URLSearchParams(location.search).get('utm_source')?.toLowerCase();
+    if (utm) return named(utm) ?? 'other';
+    const from = document.referrer && new URL(document.referrer).hostname;
+    return !from || from === location.hostname ? 'direct' : named(from) ?? 'other';
+  };
+  try {
+    const visit = JSON.parse(sessionStorage.getItem('visit')) ?? { source: arrival(), steps: [] };
+    const count = (step) => {
+      if (visit.steps.includes(step)) return;
+      visit.steps.push(step);
+      sessionStorage.setItem('visit', JSON.stringify(visit));
+      navigator.sendBeacon('/count', new URLSearchParams({ step, source: visit.source }));
+    };
+    count('visit');
+    if (/^(\/fr)?\/programs\//.test(location.pathname)) count('program');
+    if (document.getElementById('register-form')) count('form');
+    document.addEventListener('click', (e) => { if (e.target.closest('a[href^="tel:"], a[href^="https://wa.me/"]')) count('contact'); });
+    const source = document.querySelector('#register-form [name=source]');
+    if (source) source.value = visit.source;
+  } catch { /* storage is blocked: the site works the same, uncounted */ }
+}
+
 const offline = document.getElementById('offline');
 const missed = new URLSearchParams(location.search).get('offline');
 if (offline && missed) {
