@@ -543,11 +543,23 @@ test('a program without a date asks for interest, a dated one shows its closing 
 
 test('photos, reviews and terms show only once the agency adds them', async () => {
   const shown = async () => [/id="photos"/.test((await get('/')).text), /id="reviews"/.test((await get('/')).text), /id="terms"/.test((await get('/programs/one')).text)];
-  const { photos, reviews, terms } = site;
-  Object.assign(site, { photos: [], reviews: [], terms: { ar: [], fr: [] } });
+  const { photos, reviews, terms, showProof } = site;
+  Object.assign(site, { showProof: true, photos: [], reviews: [], terms: { ar: [], fr: [] } });
   assert.deepEqual(await shown(), [false, false, false]);
   Object.assign(site, { photos: [{ file: 'a.jpg', alt: { ar: 'صورة', fr: '' } }], reviews: [{ text: '<i>نص</i>', name: 'اسم', from: 'google' }], terms: { ar: ['شرط'], fr: [] } });
   assert.deepEqual(await shown(), [true, true, true]);
   assert.ok(!(await get('/')).text.includes('<i>نص'));
-  Object.assign(site, { photos, reviews, terms });
+  site.showProof = false;
+  assert.deepEqual(await shown(), [false, false, true]);
+  Object.assign(site, { photos, reviews, terms, showProof });
+});
+
+test('the 13 January trip gets its seats and closing time, unless the agency set them', () => {
+  const { change } = updates.find((u) => u.step === 'january-13-seats');
+  const after = (p, confirmed) => { change(p, confirmed); return [p.seats, p.closes]; };
+  const trip = { id: 'january', dates: ['2027-01-13'], seats: null };
+  assert.deepEqual(after({ ...trip }, 3), [13, '2027-01-12T17:30']);
+  assert.equal(availability({ ...trip, seats: 13 }, 3, '2027-01-02').left, 10);
+  assert.deepEqual(after({ ...trip, seats: 7, closes: '2027-01-11T12:00' }, 0), [7, '2027-01-11T12:00']);
+  assert.deepEqual(after({ ...trip, id: 'january-27', dates: ['2027-01-27'] }, 0), [null, undefined]);
 });
