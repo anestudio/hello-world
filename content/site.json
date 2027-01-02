@@ -38,7 +38,12 @@
   "geo": { "latitude": 36.6458475, "longitude": 3.0004143 },
   "map": { "cid": "13981408632463715782", "placeId": "ChIJMWoBNUapjxIRxm2UFRPxB8I" },
   "hours": { "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], "opens": "09:00", "closes": "17:30" },
-  "photos": [],
+  "photos": [
+    { "file": "agency-front.jpg", "alt": { "ar": "واجهة وكالة عداش للأسفار في بئر توتة", "fr": "La façade de l'agence Addeche Voyages à Birtouta" } },
+    { "file": "agency-desk.jpg", "alt": { "ar": "مكاتب الاستقبال داخل الوكالة", "fr": "Les bureaux d'accueil de l'agence" } },
+    { "file": "agency-welcome.jpg", "alt": { "ar": "مكتب استقبال الزبائن تحت شعار الوكالة", "fr": "Le bureau d'accueil sous le logo de l'agence" } },
+    { "file": "agency-waiting.jpg", "alt": { "ar": "قاعة الانتظار", "fr": "L'espace d'attente" } }
+  ],
   "rating": { "average": 4.8, "count": 84 },
   "reviews": [
     { "text": "وكالة ثقة وفعالة\nربي يبارك", "name": "Abdelhak Mouloudi", "from": "google" },
