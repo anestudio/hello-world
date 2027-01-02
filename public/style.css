@@ -145,3 +145,4 @@ footer .social{display:flex;flex-wrap:wrap;gap:6px 20px}footer .social a{display
 .photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:16px}.photos img{display:block;width:100%;height:auto;aspect-ratio:4/3;object-fit:cover;border-radius:14px}
 .reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px;margin-bottom:20px}.reviews li{background:var(--pale);border-radius:14px;padding:22px 26px}.reviews p:last-child{margin:0}
 .stats{min-width:720px}.tracked div{display:flex;flex-wrap:wrap;gap:2px 20px;padding:10px 0;border-bottom:1px solid var(--line)}.tracked dt{width:110px}.tracked dd{overflow-wrap:anywhere}
+.said{white-space:pre-line}

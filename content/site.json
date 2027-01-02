@@ -39,7 +39,12 @@
   "map": { "cid": "13981408632463715782", "placeId": "ChIJMWoBNUapjxIRxm2UFRPxB8I" },
   "hours": { "dayOfWeek": ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"], "opens": "09:00", "closes": "17:30" },
   "photos": [],
-  "reviews": [],
+  "rating": { "average": 4.8, "count": 84 },
+  "reviews": [
+    { "text": "وكالة ثقة وفعالة\nربي يبارك", "name": "Abdelhak Mouloudi", "from": "google" },
+    { "text": "أحسن وكالة سياحة بارك الله في مجهوداتكم", "name": "gulumseme amina", "from": "google" },
+    { "text": "Un grand merci à toute l'équipe d'Addeche Voyages pour son accueil, son sérieux et son professionnalisme. Toujours à l'écoute et de très bon conseil pour organiser nos séjours en toute sérénité. Je recommande les yeux fermés.", "name": "Rachid Amarat", "from": "google" }
+  ],
   "terms": { "ar": [], "fr": [] },
   "license": "068",
   "agrement": "280",
